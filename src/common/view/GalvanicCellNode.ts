@@ -153,6 +153,8 @@ export class GalvanicCellNode extends Node {
         new LineStyles({ lineWidth: GALVANIC_CELL_NODE_SETTINGS.TOUCH_AREA_LINE_WIDTH }),
       );
       bridgeGhost.mouseArea = bridgeGhost.touchArea;
+      // Pointer-only shortcut: keyboard users toggle the salt bridge via the
+      // Salt Bridge checkbox in GalvanicCellScreenView's Circuit panel.
       for (const node of [bridge, bridgeGhost]) {
         node.addInputListener(new PressListener({ press: () => cell.saltBridgeProperty.toggle() }));
       }
@@ -193,6 +195,8 @@ export class GalvanicCellNode extends Node {
       GALVANIC_CELL_NODE_SETTINGS.TOUCH_AREA_HEIGHT,
     );
     switchNode.mouseArea = switchNode.touchArea;
+    // Pointer-only shortcut: keyboard users toggle the circuit via the
+    // Connect Bulb checkbox in the Circuit panel on both screens.
     switchNode.addInputListener(new PressListener({ press: () => cell.circuitClosedProperty.toggle() }));
     cell.circuitClosedProperty.link((closed) => {
       blade.rotation = closed ? 0 : SWITCH_OPEN_ANGLE;

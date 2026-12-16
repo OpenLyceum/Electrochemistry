@@ -78,8 +78,7 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
 
 ## Compliance carve-outs
 
-None: every colour is in `ElectrochemistryColors.ts`. Solution tints are mixed from profile
-colours at runtime (`Color.interpolateRGBA`) in `HalfCellBeakerNode` and `ElectrolysisCellNode`.
+- `skill:keyboard-help-sections`: `GalvanicCellScreenView` imports non-slider helpers (`checkbox`, `comboBox`, `heading`, `labeled`, `pushButton`) from the shared `common/view/ControlFactory.ts`, which also defines `numberControl` for the Nernst and Electrolysis screens; the Galvanic Cell screen itself has no sliders.
 
 ## Testing
 
