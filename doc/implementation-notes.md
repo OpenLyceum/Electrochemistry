@@ -6,12 +6,19 @@ Architecture and design decisions. The chemistry is in [`model.md`](model.md).
 
 ```
 src/
-  common/model/      HalfCells, Nernst (pure functions), ElectrochemicalCell, ElectrolysisSystems, timeScale
-  common/view/       GalvanicCellNode, HalfCellBeakerNode, ElectronFlowNode, MeterNode,
-                     formatValues, ControlFactory, halfCellColors, halfCellChoices, createTimeControl
+  ElectrochemistryColors.ts, ElectrochemistryConstants.ts, ElectrochemistryNamespace.ts
+  common/
+    TimeModel.ts, ElectrochemistryPanel.ts, ElectrochemistryScreenIcons.ts, *Options.ts
+    model/           HalfCells, Nernst (pure functions), ElectrochemicalCell, ElectrolysisSystems, timeScale
+    view/            GalvanicCellNode, HalfCellBeakerNode, ElectronFlowNode, MeterNode,
+                     formatValues, ControlFactory, halfCellColors, halfCellChoices,
+                     createTimeControl, disposeChildren
   galvanic-cell/     GalvanicCellModel (cell + clock + display options) and its view
-  nernst/            NernstModel (cell + log-concentration sliders + °C) and its view, NernstChartNode
-  electrolysis/      ElectrolysisModel and its view, ElectrolysisCellNode
+  nernst/            NernstModel (cell + log-concentration sliders + °C) and its view,
+                     NernstChartNode, NernstVerdict
+  electrolysis/      ElectrolysisModel and its view, ElectrolysisCellNode, ElectrolysisReadouts
+  preferences/       ElectrochemistryPreferencesModel, ElectrochemistryPreferencesNode,
+                     electrochemistryQueryParameters (?conventionalCurrent, boolean, default false)
 ```
 
 ## Decisions
@@ -68,10 +75,15 @@ without hiding a thin anode too early. Ion particles follow the concentration: 1
 litre, at most 30. A dissolving electrode adds them beside itself, and a plating one removes the
 nearest. Electron speed and bridge-ion drift scale with the current, up to 1 A.
 
+**Preferences.** `ElectrochemistryPreferencesModel` (constructed once in `src/main.ts` and passed
+into all three screens) exposes `conventionalCurrentProperty`, initialized from
+`?conventionalCurrent` (default `false`) and toggled in Preferences → Simulation to optionally draw
+conventional current alongside electron flow.
+
 **Disposal.** Models, screen views and panels live for the whole sim. What is created and
 disposed at runtime is drawing content: ion particles, the hydrogen electrode's parts,
-electrolysis electrodes, wires and electron flows (`disposeChildren`). The leak suite covers
-those node types.
+electrolysis electrodes, wires and electron flows (`disposeChildren`). `tests/memory-leak.test.ts`
+covers `TimeModel`, `ElectronFlowNode`, `wirePath`, and ion particles.
 
 **Strings.** Chemical formulas and reactions are RichText markup built in code
 (`formatValues.ts`, `ElectrolysisSystems.ts`); only the words around them are localized.
@@ -80,6 +92,19 @@ Concentration-cell reaction text preserves the half-cell's ion coefficient, incl
 hydrogen, so the equation matches the electron count, Q and ΔG. Electrolysis power-on feedback
 checks completion before the voltage threshold and announces the existing tube-full or
 anode-dissolved response when a finished run cannot restart.
+
+## Testing
+
+Requires Node 26 (`engines.node` / `devEngines.runtime`).
+
+- `npm test`: `tests/common/Nernst.test.ts`, `tests/common/ElectrochemicalCell.test.ts`,
+  `tests/common/Electrolysis.test.ts`, `tests/nernst/NernstModel.test.ts`,
+  `tests/electrolysis/ElectrolysisCellNode.test.ts`, `tests/TimeModel.test.ts`, and
+  `tests/memory-leak.test.ts`.
+- `npm run check:architecture` and `npm run check:unused`.
+- `npm run test:browser`: Playwright regressions in `tests/browser/review-regressions.spec.ts`.
+- `npm run test:soak`: headless and browser memory soaks (`tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts`).
+- `npm run test:fuzz` / `npm run test:fuzz:quick`: joist `?fuzz` smoke (`tests/fuzz/fuzz.spec.ts`).
 
 ## Possible extensions
 
