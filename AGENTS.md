@@ -78,7 +78,7 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
 
 ## Compliance carve-outs
 
-- `skill:keyboard-help-sections`: `GalvanicCellScreenView` imports non-slider helpers (`checkbox`, `comboBox`, `heading`, `labeled`, `pushButton`) from the shared `common/view/ControlFactory.ts`, which also defines `numberControl` for the Nernst and Electrolysis screens; the Galvanic Cell screen itself has no sliders.
+None.
 
 ## Testing
 
