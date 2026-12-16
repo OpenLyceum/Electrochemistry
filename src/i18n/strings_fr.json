@@ -146,6 +146,13 @@
         "currentDied": "Le courant s'est éteint : l'ion de la cathode est épuisé.",
         "anodeGone": "L'anode s'est entièrement dissoute.",
         "newCell": "Solutions et électrodes neuves."
+      },
+      "helpText": {
+        "leftHalfCell": "Choisissez l'électrode métallique et la solution ionique du bécher de gauche.",
+        "rightHalfCell": "Choisissez l'électrode métallique et la solution ionique du bécher de droite. Le voltmètre indique droite moins gauche.",
+        "saltBridge": "Placez ou retirez le pont salin pour fermer ou ouvrir la liaison ionique entre les deux béchers.",
+        "connectBulb": "Branchez ou débranchez l'ampoule pour laisser circuler les électrons et observer la décharge de la pile.",
+        "newCell": "Remplacez les deux béchers par des solutions neuves à 1 M et des électrodes de masse initiale."
       }
     },
     "nernst": {
@@ -159,6 +166,14 @@
         "swapped": "Demi-piles inversées. La réaction telle qu'écrite est inversée.",
         "concentrationCell": "Pile de concentration au cuivre : 0,010 molaire à gauche, 1,0 molaire à droite.",
         "equilibrium": "La pile a atteint l'équilibre : E est nul et Q est égal à K."
+      },
+      "helpText": {
+        "leftConcentration": "Ajustez la concentration ionique à gauche sur une échelle logarithmique pour modifier le quotient réactionnel Q et le potentiel de la pile.",
+        "rightConcentration": "Ajustez la concentration ionique à droite sur une échelle logarithmique pour modifier le quotient réactionnel Q et le potentiel de la pile.",
+        "temperature": "Ajustez la température pour modifier la pente de la droite de Nernst.",
+        "swap": "Inversez les demi-piles de gauche et de droite, ce qui inverse la réaction telle qu'écrite et le signe du potentiel.",
+        "concentrationCell": "Montez une pile de concentration au cuivre avec 0,010 M à gauche et 1,0 M à droite.",
+        "connectBulb": "Branchez l'ampoule pour laisser la pile se décharger vers l'équilibre où E est nul."
       }
     },
     "electrolysis": {
@@ -177,6 +192,12 @@
         "newRun": "Nouvel essai : électrolyte et électrodes neufs.",
         "tubeFull": "Un tube à gaz est plein. L'essai s'est arrêté.",
         "anodeDissolved": "L'anode s'est dissoute. L'essai s'est arrêté."
+      },
+      "helpText": {
+        "system": "Choisissez une cellule d'électrolyse pour explorer le dépôt métallique, l'électrolyse d'un sel ou la décomposition de l'eau.",
+        "newRun": "Réinitialisez le temps écoulé, la charge, la masse des électrodes et les tubes à gaz avec un électrolyte et des électrodes neufs.",
+        "powerOn": "Mettez l'alimentation en courant continu sous tension ou hors tension. Le courant ne circule qu'au-dessus de la tension minimale de décomposition.",
+        "voltage": "Réglez la tension d'alimentation en courant continu. Au-dessus du minimum, une tension plus élevée augmente le courant et la vitesse d'électrolyse."
       }
     }
   },

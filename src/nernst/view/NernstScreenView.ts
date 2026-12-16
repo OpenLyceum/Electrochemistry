@@ -143,6 +143,7 @@ export class NernstScreenView extends ScreenView {
       state: HalfCellState,
       logProperty: typeof model.leftLogConcentrationProperty,
       side: TReadOnlyProperty<string>,
+      accessibleHelpText: TReadOnlyProperty<string>,
     ) => {
       const titleProperty = new DerivedProperty(
         [state.halfCellProperty, side, strings.concentrationPatternStringProperty],
@@ -181,13 +182,20 @@ export class NernstScreenView extends ScreenView {
           pdomDependencies: [common.molarPatternStringProperty, state.concentrationProperty],
         },
         accessibleName: titleProperty,
+        accessibleHelpText,
       });
     };
-    const leftControl = concentrationControl(cell.left, model.leftLogConcentrationProperty, strings.leftStringProperty);
+    const leftControl = concentrationControl(
+      cell.left,
+      model.leftLogConcentrationProperty,
+      strings.leftStringProperty,
+      a11y.helpText.leftConcentrationStringProperty,
+    );
     const rightControl = concentrationControl(
       cell.right,
       model.rightLogConcentrationProperty,
       strings.rightStringProperty,
+      a11y.helpText.rightConcentrationStringProperty,
     );
     const watchSlider = (control: NumberControl, side: "left" | "right") => {
       const sync = () => {
@@ -204,7 +212,12 @@ export class NernstScreenView extends ScreenView {
       strings.temperatureStringProperty,
       model.temperatureCelsiusProperty,
       model.temperatureCelsiusProperty.range,
-      { delta: 1, decimalPlaces: 0, valuePattern: strings.celsiusPatternStringProperty },
+      {
+        delta: 1,
+        decimalPlaces: 0,
+        valuePattern: strings.celsiusPatternStringProperty,
+        accessibleHelpText: a11y.helpText.temperatureStringProperty,
+      },
       LEFT_CONTENT_WIDTH,
     );
     const conditionsPanel = new ElectrochemistryPanel(
@@ -353,14 +366,24 @@ export class NernstScreenView extends ScreenView {
       common.rightHalfCellStringProperty,
       SIDE_CONTENT_WIDTH,
     );
-    const swapButton = pushButton(strings.swapStringProperty, () => {
-      model.swap();
-      this.addAccessibleResponse(a11y.responses.swappedStringProperty.value);
-    });
-    const concentrationCellButton = pushButton(strings.concentrationCellStringProperty, () => {
-      model.concentrationCell();
-      this.addAccessibleResponse(a11y.responses.concentrationCellStringProperty.value);
-    });
+    const swapButton = pushButton(
+      strings.swapStringProperty,
+      () => {
+        model.swap();
+        this.addAccessibleResponse(a11y.responses.swappedStringProperty.value);
+      },
+      strings.swapStringProperty,
+      a11y.helpText.swapStringProperty,
+    );
+    const concentrationCellButton = pushButton(
+      strings.concentrationCellStringProperty,
+      () => {
+        model.concentrationCell();
+        this.addAccessibleResponse(a11y.responses.concentrationCellStringProperty.value);
+      },
+      strings.concentrationCellStringProperty,
+      a11y.helpText.concentrationCellStringProperty,
+    );
     const halfCellsPanel = new ElectrochemistryPanel(
       new VBox({
         align: "left",
@@ -375,7 +398,13 @@ export class NernstScreenView extends ScreenView {
       { minWidth: SIDE_COLUMN_WIDTH, maxWidth: SIDE_COLUMN_WIDTH },
     );
 
-    const bulbCheckbox = checkbox(cell.circuitClosedProperty, common.connectBulbStringProperty, SIDE_CONTENT_WIDTH);
+    const bulbCheckbox = checkbox(
+      cell.circuitClosedProperty,
+      common.connectBulbStringProperty,
+      SIDE_CONTENT_WIDTH,
+      common.connectBulbStringProperty,
+      a11y.helpText.connectBulbStringProperty,
+    );
     const equationCheckbox = checkbox(
       model.showEquationProperty,
       strings.showEquationStringProperty,

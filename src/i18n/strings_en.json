@@ -146,6 +146,13 @@
         "currentDied": "The current has died away: the cathode's ion is used up.",
         "anodeGone": "The anode has dissolved away.",
         "newCell": "Fresh solutions and electrodes."
+      },
+      "helpText": {
+        "leftHalfCell": "Choose the metal electrode and ion solution for the left beaker.",
+        "rightHalfCell": "Choose the metal electrode and ion solution for the right beaker. The voltmeter reads right minus left.",
+        "saltBridge": "Insert or remove the salt bridge to complete or open the internal ion path between the two beakers.",
+        "connectBulb": "Connect or disconnect the light bulb to let electrons flow and watch the cell discharge.",
+        "newCell": "Replace both beakers with fresh 1 M solutions and full-mass electrodes."
       }
     },
     "nernst": {
@@ -159,6 +166,14 @@
         "swapped": "Half-cells swapped. The reaction as written is reversed.",
         "concentrationCell": "Copper concentration cell: 0.010 molar on the left, 1.0 molar on the right.",
         "equilibrium": "The cell has reached equilibrium: E is zero and Q equals K."
+      },
+      "helpText": {
+        "leftConcentration": "Adjust the left ion concentration on a logarithmic scale to change the reaction quotient Q and cell potential.",
+        "rightConcentration": "Adjust the right ion concentration on a logarithmic scale to change the reaction quotient Q and cell potential.",
+        "temperature": "Adjust the temperature to change the slope of the Nernst line.",
+        "swap": "Swap the left and right half-cells, reversing the reaction as written and the sign of the cell potential.",
+        "concentrationCell": "Set up a copper concentration cell with 0.010 M on the left and 1.0 M on the right.",
+        "connectBulb": "Connect the light bulb to let the cell discharge toward equilibrium where E equals zero."
       }
     },
     "electrolysis": {
@@ -177,6 +192,12 @@
         "newRun": "New run: fresh electrolyte and electrodes.",
         "tubeFull": "A gas tube is full. The run has stopped.",
         "anodeDissolved": "The anode has dissolved. The run has stopped."
+      },
+      "helpText": {
+        "system": "Choose an electrolytic cell to explore plating, metal refining, or water splitting.",
+        "newRun": "Reset elapsed time, charge, electrode masses, and gas tubes with fresh electrolyte and electrodes.",
+        "powerOn": "Turn the DC power supply on or off. Current flows only above the minimum decomposition voltage.",
+        "voltage": "Set the DC supply voltage. Higher voltage above the minimum increases the current and rate of electrolysis."
       }
     }
   },

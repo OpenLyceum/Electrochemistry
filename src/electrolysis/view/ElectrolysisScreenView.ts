@@ -339,11 +339,17 @@ export class ElectrolysisScreenView extends ScreenView {
       listParent,
       strings.electrolyteHeadingStringProperty,
       SIDE_CONTENT_WIDTH,
+      a11y.helpText.systemStringProperty,
     );
-    const newRunButton = pushButton(strings.newRunStringProperty, () => {
-      model.restartRun();
-      this.addAccessibleResponse(a11y.responses.newRunStringProperty.value);
-    });
+    const newRunButton = pushButton(
+      strings.newRunStringProperty,
+      () => {
+        model.restartRun();
+        this.addAccessibleResponse(a11y.responses.newRunStringProperty.value);
+      },
+      strings.newRunStringProperty,
+      a11y.helpText.newRunStringProperty,
+    );
     const systemPanel = new ElectrochemistryPanel(
       new VBox({
         align: "left",
@@ -353,7 +359,13 @@ export class ElectrolysisScreenView extends ScreenView {
       { minWidth: SIDE_COLUMN_WIDTH, maxWidth: SIDE_COLUMN_WIDTH },
     );
 
-    const powerCheckbox = checkbox(model.powerOnProperty, strings.powerOnStringProperty, SIDE_CONTENT_WIDTH);
+    const powerCheckbox = checkbox(
+      model.powerOnProperty,
+      strings.powerOnStringProperty,
+      SIDE_CONTENT_WIDTH,
+      strings.powerOnStringProperty,
+      a11y.helpText.powerOnStringProperty,
+    );
     const voltageControl = numberControl(
       strings.voltageStringProperty,
       model.voltageProperty,
@@ -362,6 +374,7 @@ export class ElectrolysisScreenView extends ScreenView {
         delta: ELECTROLYSIS_SCREEN_VIEW_SETTINGS.VOLTAGE_CONTROL_DELTA,
         decimalPlaces: ELECTROLYSIS_SCREEN_VIEW_SETTINGS.VOLTAGE_CONTROL_DECIMAL_PLACES,
         valuePattern: common.voltsPatternStringProperty,
+        accessibleHelpText: a11y.helpText.voltageStringProperty,
       },
       SIDE_CONTENT_WIDTH,
     );

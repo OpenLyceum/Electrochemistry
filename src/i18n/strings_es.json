@@ -146,6 +146,13 @@
         "currentDied": "La corriente se ha extinguido: el ion del cátodo se ha agotado.",
         "anodeGone": "El ánodo se ha disuelto por completo.",
         "newCell": "Disoluciones y electrodos nuevos."
+      },
+      "helpText": {
+        "leftHalfCell": "Elige el electrodo metálico y la disolución iónica del vaso izquierdo.",
+        "rightHalfCell": "Elige el electrodo metálico y la disolución iónica del vaso derecho. El voltímetro marca derecha menos izquierda.",
+        "saltBridge": "Coloca o retira el puente salino para cerrar o abrir el paso interno de iones entre ambos vasos.",
+        "connectBulb": "Conecta o desconecta la bombilla para permitir el flujo de electrones y observar cómo se descarga la celda.",
+        "newCell": "Reemplaza ambos vasos por disoluciones nuevas de 1 M y electrodos con masa inicial completa."
       }
     },
     "nernst": {
@@ -159,6 +166,14 @@
         "swapped": "Semiceldas intercambiadas. La reacción tal como está escrita se invierte.",
         "concentrationCell": "Celda de concentración de cobre: 0,010 molar a la izquierda, 1,0 molar a la derecha.",
         "equilibrium": "La celda ha alcanzado el equilibrio: E es cero y Q es igual a K."
+      },
+      "helpText": {
+        "leftConcentration": "Ajusta la concentración del ion izquierdo en una escala logarítmica para cambiar el cociente de reacción Q y el potencial de la celda.",
+        "rightConcentration": "Ajusta la concentración del ion derecho en una escala logarítmica para cambiar el cociente de reacción Q y el potencial de la celda.",
+        "temperature": "Ajusta la temperatura para cambiar la pendiente de la recta de Nernst.",
+        "swap": "Intercambia las semiceldas izquierda y derecha, invirtiendo la reacción escrita y el signo del potencial.",
+        "concentrationCell": "Configura una celda de concentración de cobre con 0,010 M a la izquierda y 1,0 M a la derecha.",
+        "connectBulb": "Conecta la bombilla para dejar que la celda se descargue hacia el equilibrio donde E es cero."
       }
     },
     "electrolysis": {
@@ -177,6 +192,12 @@
         "newRun": "Nueva prueba: electrolito y electrodos nuevos.",
         "tubeFull": "Un tubo de gas está lleno. La prueba se ha detenido.",
         "anodeDissolved": "El ánodo se ha disuelto. La prueba se ha detenido."
+      },
+      "helpText": {
+        "system": "Elige una celda electrolítica para explorar el recubrimiento metálico, la electrólisis de sales o la descomposición del agua.",
+        "newRun": "Reinicia el tiempo transcurrido, la carga, las masas de los electrodos y los tubos de gas con electrolito y electrodos nuevos.",
+        "powerOn": "Enciende o apaga la fuente de corriente continua. La corriente solo fluye por encima del voltaje mínimo de descomposición.",
+        "voltage": "Ajusta el voltaje de la fuente de corriente continua. Un voltaje mayor por encima del mínimo aumenta la corriente y la rapidez de la electrólisis."
       }
     }
   },

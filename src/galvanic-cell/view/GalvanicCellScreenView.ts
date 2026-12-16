@@ -316,6 +316,7 @@ export class GalvanicCellScreenView extends ScreenView {
       listParent,
       common.leftHalfCellStringProperty,
       SIDE_CONTENT_WIDTH,
+      a11y.helpText.leftHalfCellStringProperty,
     );
     const rightMenu = comboBox(
       cell.right.halfCellProperty,
@@ -323,6 +324,7 @@ export class GalvanicCellScreenView extends ScreenView {
       listParent,
       common.rightHalfCellStringProperty,
       SIDE_CONTENT_WIDTH,
+      a11y.helpText.rightHalfCellStringProperty,
     );
     const halfCellsPanel = new ElectrochemistryPanel(
       new VBox({
@@ -337,12 +339,29 @@ export class GalvanicCellScreenView extends ScreenView {
       { minWidth: SIDE_COLUMN_WIDTH, maxWidth: SIDE_COLUMN_WIDTH },
     );
 
-    const saltBridgeCheckbox = checkbox(cell.saltBridgeProperty, common.saltBridgeStringProperty, SIDE_CONTENT_WIDTH);
-    const bulbCheckbox = checkbox(cell.circuitClosedProperty, common.connectBulbStringProperty, SIDE_CONTENT_WIDTH);
-    const newCellButton = pushButton(strings.newCellStringProperty, () => {
-      cell.rebuild();
-      this.addAccessibleResponse(a11y.responses.newCellStringProperty.value);
-    });
+    const saltBridgeCheckbox = checkbox(
+      cell.saltBridgeProperty,
+      common.saltBridgeStringProperty,
+      SIDE_CONTENT_WIDTH,
+      common.saltBridgeStringProperty,
+      a11y.helpText.saltBridgeStringProperty,
+    );
+    const bulbCheckbox = checkbox(
+      cell.circuitClosedProperty,
+      common.connectBulbStringProperty,
+      SIDE_CONTENT_WIDTH,
+      common.connectBulbStringProperty,
+      a11y.helpText.connectBulbStringProperty,
+    );
+    const newCellButton = pushButton(
+      strings.newCellStringProperty,
+      () => {
+        cell.rebuild();
+        this.addAccessibleResponse(a11y.responses.newCellStringProperty.value);
+      },
+      strings.newCellStringProperty,
+      a11y.helpText.newCellStringProperty,
+    );
     const circuitPanel = new ElectrochemistryPanel(
       new VBox({
         align: "left",

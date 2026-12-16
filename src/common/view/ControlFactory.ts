@@ -50,6 +50,7 @@ export function comboBox<T>(
   listParent: Node,
   accessibleName: TReadOnlyProperty<string>,
   maxWidth: number,
+  accessibleHelpText?: TReadOnlyProperty<string>,
 ): ComboBox<T> {
   const items: ComboBoxItem<T>[] = choices.map((choice) => ({
     value: choice.value,
@@ -67,6 +68,7 @@ export function comboBox<T>(
     yMargin: CONTROL_FACTORY_SETTINGS.COMBO_BOX_Y_MARGIN,
     cornerRadius: CONTROL_FACTORY_SETTINGS.COMBO_BOX_CORNER_RADIUS,
     accessibleName,
+    ...(accessibleHelpText && { accessibleHelpText }),
   });
 }
 
@@ -84,10 +86,12 @@ export function checkbox(
   text: TReadOnlyProperty<string>,
   maxWidth: number,
   accessibleName = text,
+  accessibleHelpText?: TReadOnlyProperty<string>,
 ): Checkbox {
   return new Checkbox(property, label(text, maxWidth), {
     ...ELECTROCHEMISTRY_CHECKBOX_OPTIONS,
     accessibleName,
+    ...(accessibleHelpText && { accessibleHelpText }),
   });
 }
 
@@ -95,6 +99,7 @@ export function pushButton(
   text: TReadOnlyProperty<string>,
   listener: () => void,
   accessibleName = text,
+  accessibleHelpText?: TReadOnlyProperty<string>,
 ): TextPushButton {
   return new TextPushButton(text, {
     ...FLAT_PANEL_PUSH_BUTTON_OPTIONS,
@@ -105,6 +110,7 @@ export function pushButton(
     maxTextWidth: 180,
     listener,
     accessibleName,
+    ...(accessibleHelpText && { accessibleHelpText }),
   });
 }
 
@@ -114,6 +120,7 @@ export type NumberControlChoice = {
   /** Readout pattern with a {{value}} placeholder, e.g. "{{value}} M". */
   readonly valuePattern?: TReadOnlyProperty<string>;
   readonly accessibleName?: TReadOnlyProperty<string>;
+  readonly accessibleHelpText?: TReadOnlyProperty<string>;
 };
 
 /** A themed NumberControl whose keyboard steps match its arrow buttons. */
@@ -143,5 +150,6 @@ export function numberControl(
       pageKeyboardStep: choice.delta * 50,
     },
     accessibleName: choice.accessibleName ?? title,
+    ...(choice.accessibleHelpText && { accessibleHelpText: choice.accessibleHelpText }),
   });
 }
