@@ -107,11 +107,11 @@ export function formatMinutes(seconds: number): string {
 // ── Names ─────────────────────────────────────────────────────────────────────
 
 export function halfCellNameProperty(id: HalfCellId): ReadOnlyProperty<string> {
-  return StringManager.getInstance().getHalfCellNames()[`${id}StringProperty`];
+  return StringManager.getInstance().getHalfCellStrings()[`${id}StringProperty`];
 }
 
 export function systemNameProperty(id: ElectrolysisSystemId): ReadOnlyProperty<string> {
-  return StringManager.getInstance().getSystemNames()[`${id}StringProperty`];
+  return StringManager.getInstance().getSystemStrings()[`${id}StringProperty`];
 }
 
 // ── Chemical notation (RichText) ──────────────────────────────────────────────

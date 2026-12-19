@@ -89,12 +89,12 @@ export class StringManager {
   }
 
   /** Half-cell names keyed by half-cell id. */
-  public getHalfCellNames() {
+  public getHalfCellStrings() {
     return stringProperties.halfCells;
   }
 
   /** Electrolytic-cell names keyed by system id. */
-  public getSystemNames() {
+  public getSystemStrings() {
     return stringProperties.systems;
   }
 
@@ -131,6 +131,11 @@ export class StringManager {
   /** Accessibility strings for the Electrolysis screen. */
   public getElectrolysisA11yStrings() {
     return stringProperties.a11y.electrolysis;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**
