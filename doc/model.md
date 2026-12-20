@@ -1,8 +1,19 @@
-# Electrochemistry: model
+# Electrochemistry — Model
 
-The chemistry behind the three screens, for teachers and developers. Everything is ideal:
-activities equal molar concentrations, solids have activity 1, gases are at 1 atm, and standard
-potentials do not change with temperature.
+See the [implementation notes](implementation-notes.md) for stepping, controls and tests.
+
+## Overview
+
+**Galvanic Cell** relates the meter sign to electrode choice, electron flow and changes in
+mass as a bulb drains the cell. **Nernst** plots voltage against log₁₀ Q and compares the
+chosen reaction with equilibrium. **Electrolysis** uses an external supply to plate metal
+or collect gases and relates the products to the charge passed.
+
+| Screen | Initial conditions | Controls and time scale |
+|---|---|---|
+| Galvanic Cell | Zn left, Cu right, both 1 M, 25 °C, bridge in, circuit open | Choose half-cells, bridge and switch. Slow by default. |
+| Nernst | Same initial cell | 10⁻⁴–2 M logarithmic sliders, 0–100 °C, swap or build Cu at 0.010 M and 1 M. Fast by default. |
+| Electrolysis | Copper plating, 3 V, power off | Supply 0–6 V, normal speed by default |
 
 ## Half-cells and standard potentials
 
@@ -22,10 +33,6 @@ potential at 25 °C, from the CRC Handbook's *Electrochemical Series* (also in O
 | Copper | Cu²⁺ + 2e⁻ → Cu | +0.3419 | 2 | 1 |
 | Silver | Ag⁺ + e⁻ → Ag | +0.7996 | 1 | 1 |
 
-Simplifications: Mg would react with water and Al is passivated by its oxide layer, so real cells
-with them give less than the tabulated potential. The hydrogen electrode is platinum with H₂ at
-1 atm.
-
 ## Cell potential and the Nernst equation
 
 Each electrode's potential is
@@ -37,15 +44,15 @@ n = lcm(n_cathode, n_anode) electrons,
 
   E = E° − (RT / nF) ln Q,  Q = [Ox_anode]^(ν_a n / n_a) / [Ox_cathode]^(ν_c n / n_c)
 
-which is the same thing (tested). At 25 °C the slope is 0.05916 V / n per decade of Q. Then
+which is the same thing (tested). At 25 °C the slope of E against log₁₀ Q is −0.05916 V / n per decade of Q. Then
 
-  ΔG = −nFE (kJ per mole of reaction as written),  log K = nFE° / (2.303 RT).
+  ΔG = −nFE / 1000 (kJ per mole of reaction as written),  log₁₀ K = nFE° / (ln(10) RT).
 
 Constants: F = 96 485.332 12 C/mol and R = 8.314 462 618 J/(mol·K) (CODATA 2018).
 
-Worked values the tests check: Daniell E° = 0.3419 − (−0.7618) = 1.104 V; ΔG° = −213 kJ/mol;
-log K = 37.3; [Cu²⁺] = 0.010 M with [Zn²⁺] = 1 M gives E = 1.104 − 0.0296 × 2 = 1.045 V; a copper
-concentration cell 0.010 M | 1.0 M gives 0.0592 V.
+Worked values the tests check: Daniell E° = 0.3419 − (−0.7618) ≈ 1.104 V, ΔG° ≈ −213 kJ/mol,
+log₁₀ K ≈ 37.3. [Cu²⁺] = 0.010 M with [Zn²⁺] = 1 M gives E = 1.1037 − 0.02958 × 2 ≈ 1.045 V; a copper
+concentration cell 0.010 M | 1.0 M gives about 0.0592 V.
 
 The hydrogen concentration-cell reaction is written as 2H⁺(aq, right) → 2H⁺(aq, left),
 consistent with n = 2 and Q = [H⁺]left²/[H⁺]right². At 0.010 M | 1.0 M and 25 °C,
@@ -66,21 +73,19 @@ With the bulb connected and the salt bridge in, current flows:
 
   I = |E| / (R + R_MT / [Ox]_cathode),  R = 1 Ω,  R_MT = 0.2 Ω·M
 
-R is the bulb, wires and solutions. R_MT / [Ox] stands for the cathode's ion having to reach the
-electrode: it makes the current die away as that ion is used up. Without it a Daniell cell
-would keep driving about 0.9 A with no Cu²⁺ left. In each time step the charge I·dt reduces
-ν/n mol of the cathode's ion per mole of electrons and plates 1/n mol of metal. At the anode it
-dissolves 1/n mol of metal into ν/n mol of ions. Each beaker holds 100 mL, and each electrode
-starts at 10 g.
+Here I is the magnitude. The model uses the sign of E_right − E_left to choose the direction.
+The second resistance grows as the cathode ion is depleted. Each beaker holds 100 mL and
+each metal strip starts at 10 g. Passing charge I Δt transfers I Δt / F mol electrons.
+Per mole of electrons each side consumes or supplies νᵢ/nᵢ mol ions and, for a metal,
+1/nᵢ mol metal. Platinum in the hydrogen half-cell is inert.
 
-Consequences students can see:
+The Daniell cell can still show a substantial voltage when current becomes negligible.
+Its very large K would require a much smaller Cu²⁺ concentration than the numerical floor
+of 10⁻¹⁵ M. In a concentration cell the two concentrations can approach equality and the
+voltage approaches zero. The model stops transferring charge below 1 µA or at anode
+exhaustion. A running cell can move beyond the concentration slider range.
 
-- A Daniell cell keeps about 1.1 V until Cu²⁺ is nearly gone. The current then falls to zero
-  while E stays near 0.9 V. E = 0 would need [Cu²⁺] ≈ 10⁻³⁷ M (Q = K), which no real cell
-  reaches.
-- A concentration cell runs until both concentrations are equal and E = 0, so Q = K = 1.
-
-Time is scaled: 10 min, 1 h or 10 h of cell time per second of real time.
+Slow, normal and fast represent 10 min, 1 h and 10 h of cell time per second.
 
 ## Electrolysis
 
@@ -88,21 +93,41 @@ A DC supply at voltage V drives a current only above the decomposition voltage E
 
   I = (V − E_min) / (R + R_MT / [Cu²⁺])  for V > E_min, else 0
 
-| Cell | Cathode | Anode | E_min (V) | R (Ω) |
+| Cell | Cathode | Anode | Standard E_min (V) | R (Ω) |
 |---|---|---|---|---|
 | Copper plating, CuSO₄ 0.50 M, Cu electrodes | Cu²⁺ + 2e⁻ → Cu | Cu → Cu²⁺ + 2e⁻ | 0 | 2 |
 | Silver plating, AgNO₃ 0.10 M, Ag anode, steel spoon | Ag⁺ + e⁻ → Ag | Ag → Ag⁺ + e⁻ | 0 | 2 |
-| CuCl₂ 0.50 M, graphite | Cu²⁺ + 2e⁻ → Cu | 2Cl⁻ → Cl₂ + 2e⁻ | 1.358 − 0.3419 = 1.016 | 2 |
+| CuCl₂ 0.50 M, graphite | Cu²⁺ + 2e⁻ → Cu | 2Cl⁻ → Cl₂ + 2e⁻ | 1.358 − 0.3419 = 1.0161 | 2 |
 | Water, Na₂SO₄ 0.50 M, platinum | 4H₂O + 4e⁻ → 2H₂ + 4OH⁻ | 2H₂O → O₂ + 4H⁺ + 4e⁻ | 1.229 | 10 |
 
-The mass-transport term applies only to CuCl₂, where Cu²⁺ is used up. Its E_min follows the
-Nernst equation as [Cu²⁺] falls ([Cl⁻] = 2[Cu²⁺], P(Cl₂) = 1 atm). In the plating cells the
-anode replaces the cation, so the solution doesn't change. Overpotentials are ignored, so the
-water threshold is 1.229 V rather than the ~1.8 V a real cell needs.
+Only CuCl₂ uses the mass-transport resistance. With c = [Cu²⁺] in M and [Cl⁻] = 2c,
+E_min = 1.0161 V − (RT / 2F) ln(c(2c)²), about 1.025 V initially. Consuming Cu²⁺
+in 100 mL raises this threshold. In plating the dissolving anode replaces the ions and the
+solution stays at its starting concentration. For plating and water the denominator is R alone.
 
-Faraday's law: Q = ∫I dt, n(e⁻) = Q / F, and each product forms at n(e⁻) / z mol (z electrons
-per atom or molecule). Gases are collected at 25 °C and 1 atm, where V_m = RT / P = 24.47 L/mol.
-The run stops when a 50 mL tube is full or a dissolving anode is used up. Worked values the
-tests check: 2.00 A for 30.0 min plates 1.19 g Cu; 500 C gives 63.4 mL H₂ and 31.7 mL O₂.
+Faraday's law gives charge Q = ∫I dt and product amount Q/(zF) mol for z electrons per
+atom or molecule. At 2.00 A for 30 min the copper deposit is 1.19 g. The gas calculation
+uses RT/P ≈ 24.47 L/mol at 25 °C and 1 atm. Although 500 C would produce 63.4 mL H₂
+and 31.7 mL O₂, the apparatus stops at the first full 50 mL tube, giving 50 mL H₂ and
+25 mL O₂. A plating run ends when the anode dissolves.
 
 Time is scaled: 10 s, 1 min or 10 min of run time per second of real time.
+
+## Simplifications and assumptions
+
+Ion activities equal numerical molarities, solids have unit activity and gases are at
+1 atm. Standard potentials are independent of temperature. The meter shows the Nernst
+difference even under load, with zero assigned when the bridge is out. The model omits
+overpotentials, competing electrode reactions, Mg reacting with water and Al passivation.
+Resistances describe the simulation circuit.
+
+## References
+
+- *CRC Handbook of Chemistry and Physics*, “Electrochemical Series”, for reduction potentials,
+  including Cl₂/Cl⁻ and O₂/H₂O. See also OpenStax *Chemistry 2e*, Appendix L.
+- IUPAC 2021 standard atomic weights for electrode molar masses. The gas constant and
+  Faraday constant use the CODATA 2018 values.
+
+The tables were added on 2026-10-29. To refresh them, check `HalfCells.ts` and
+`ElectrolysisSystems.ts` together. Copper's potential enters the CuCl₂ threshold, and
+both tables carry copper and silver masses. Recalculate the voltage and deposit examples.
