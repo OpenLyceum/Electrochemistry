@@ -77,6 +77,7 @@
     "celsiusPattern": "{{value}} °C",
     "swap": "Intercambiar semiceldas",
     "concentrationCell": "Celda de concentración",
+    "newElectrodes": "Electrodos nuevos",
     "showEquation": "Ecuación",
     "chartTitle": "Potencial de la celda frente al cociente de reacción",
     "xAxis": "log<sub>10</sub> Q",
@@ -84,7 +85,7 @@
     "standardLabel": "Q = 1: E = E°",
     "equilibriumLabel": "Q = K: E = 0",
     "offChartPattern": "Q = K en log Q = {{value}}, fuera del gráfico",
-    "asWrittenPattern": "Tal como está escrita (ánodo a la izquierda, cátodo a la derecha): {{reaction}}",
+    "asWrittenPattern": "Tal como está escrita (ánodo a la izquierda, cátodo a la derecha):<br>{{reaction}}",
     "concentrationCellReactionPattern": "{{ion}}(aq, derecha) → {{ion}}(aq, izquierda)",
     "quotientPattern": "Q = {{expression}} = {{value}}",
     "electronsPattern": "n = {{value}} electrones",
@@ -106,6 +107,8 @@
     "newRun": "Nueva prueba",
     "showCalculation": "Mostrar el cálculo",
     "electrolytePattern": "Electrolito: {{formula}}(aq), {{value}} M",
+    "copperPlatingReaction": "Cu(s, ánodo) → Cu(s, cátodo)",
+    "silverPlatingReaction": "Ag(s, ánodo) → Ag(s, cuchara)",
     "minimumVoltagePattern": "Voltaje mínimo: {{value}} V",
     "belowMinimum": "Por debajo del voltaje mínimo: sin corriente.",
     "tubeFull": "Un tubo de gas está lleno. Comienza una nueva prueba.",
@@ -117,8 +120,8 @@
     "chargePattern": "Q = ∫I dt = {{value}} C",
     "electronMolesPattern": "n(e<sup>−</sup>) = Q / F = {{value}} mol",
     "productMolesPattern": "n({{formula}}) = n(e<sup>−</sup>) / {{electrons}} = {{value}} mol",
-    "productMassPattern": "m({{formula}}) = {{moles}} mol × {{molarMass}} g/mol = {{value}} g",
-    "productVolumePattern": "V({{formula}}) = {{moles}} mol × {{molarVolume}} L/mol = {{liters}} L = {{value}} mL",
+    "productMassPattern": "m({{formula}}) = {{moles}} mol × {{molarMass}} g/mol<br>= {{value}} g",
+    "productVolumePattern": "V({{formula}}) = {{moles}} mol × {{molarVolume}} L/mol<br>= {{liters}} L = {{value}} mL",
     "plated": "depositado",
     "dissolved": "disuelto",
     "productHeadingPattern": "{{electrode}}: {{formula}} {{action}}",
@@ -126,6 +129,18 @@
     "supplyCaption": "Fuente de c.c."
   },
   "a11y": {
+    "common": {
+      "currentPattern": "Circula una corriente de {{value}} amperios.",
+      "noCurrent": "No circula corriente.",
+      "lessThanPattern": "menos de {{value}}",
+      "responses": {
+        "bulbConnectedPattern": "Bombilla conectada. Los electrones fluyen del ánodo de {{anode}} al cátodo de {{cathode}}, y la bombilla se enciende.",
+        "bulbConnectedNoCurrent": "Bombilla conectada, pero no circula corriente.",
+        "bulbDisconnected": "Bombilla desconectada. No circula corriente.",
+        "currentDied": "La corriente se ha extinguido: el ion del cátodo se ha agotado.",
+        "anodeGone": "El ánodo se ha disuelto por completo."
+      }
+    },
     "galvanicCell": {
       "screenSummary": {
         "playArea": "El área de juego muestra una celda galvánica: dos vasos, cada uno con un electrodo metálico en una disolución de su ion, unidos por un puente salino. Un voltímetro está conectado entre los electrodos, y un cable con una bombilla y un interruptor los une.",
@@ -135,16 +150,10 @@
       "currentDetailsPattern": "Izquierda: {{left}}. Derecha: {{right}}. El voltímetro marca {{voltage}} voltios. {{state}}",
       "anodeIsPattern": "El electrodo de {{anode}} es el ánodo y el electrodo de {{cathode}} es el cátodo.",
       "noReaction": "Los dos electrodos están al mismo potencial.",
-      "currentPattern": "Circula una corriente de {{value}} amperios.",
       "halfCellPattern": "{{name}}, {{concentration}} molar",
       "responses": {
-        "bulbConnectedPattern": "Bombilla conectada. Los electrones fluyen del ánodo de {{anode}} al cátodo de {{cathode}}, y la bombilla se enciende.",
-        "bulbConnectedNoCurrent": "Bombilla conectada, pero no circula corriente.",
-        "bulbDisconnected": "Bombilla desconectada. No circula corriente.",
         "saltBridgeRemoved": "Puente salino retirado. El circuito está abierto y el voltímetro marca cero.",
         "saltBridgeInsertedPattern": "Puente salino colocado. El voltímetro marca {{value}} voltios.",
-        "currentDied": "La corriente se ha extinguido: el ion del cátodo se ha agotado.",
-        "anodeGone": "El ánodo se ha disuelto por completo.",
         "newCell": "Disoluciones y electrodos nuevos."
       },
       "helpText": {
@@ -158,14 +167,15 @@
     "nernst": {
       "screenSummary": {
         "playArea": "El área de juego muestra una pequeña celda galvánica, un gráfico del potencial de la celda frente al logaritmo del cociente de reacción, y la ecuación de Nernst resuelta para las concentraciones actuales.",
-        "controlArea": "El área de control tiene menús para las dos semiceldas, deslizadores para la concentración de cada ion y la temperatura, botones para intercambiar las semiceldas y construir una celda de concentración, una casilla para conectar la bombilla, controles de tiempo y Restablecer todo.",
+        "controlArea": "El área de control tiene menús para las dos semiceldas, deslizadores para la concentración de cada ion y la temperatura, botones para intercambiar las semiceldas y construir una celda de concentración, una casilla para conectar la bombilla, un botón Electrodos nuevos, controles de tiempo y Restablecer todo.",
         "interactionHint": "Cambia una concentración y observa cómo el potencial se mueve a lo largo de la recta de Nernst."
       },
-      "currentDetailsPattern": "Q vale {{q}} y log Q vale {{logQ}}. E estándar vale {{standard}} voltios y E vale {{value}} voltios. {{verdict}}",
+      "currentDetailsPattern": "Q vale {{q}} y log Q vale {{logQ}}. E estándar vale {{standard}} voltios y E vale {{value}} voltios. {{verdict}} {{current}}",
       "responses": {
         "swapped": "Semiceldas intercambiadas. La reacción tal como está escrita se invierte.",
         "concentrationCell": "Celda de concentración de cobre: 0,010 molar a la izquierda, 1,0 molar a la derecha.",
-        "equilibrium": "La celda ha alcanzado el equilibrio: E es cero y Q es igual a K."
+        "equilibrium": "La celda ha alcanzado el equilibrio: E es cero y Q es igual a K.",
+        "newElectrodes": "Electrodos nuevos. Las concentraciones no cambian."
       },
       "helpText": {
         "leftConcentration": "Ajusta la concentración del ion izquierdo en una escala logarítmica para cambiar el cociente de reacción Q y el potencial de la celda.",
@@ -173,7 +183,8 @@
         "temperature": "Ajusta la temperatura para cambiar la pendiente de la recta de Nernst.",
         "swap": "Intercambia las semiceldas izquierda y derecha, invirtiendo la reacción escrita y el signo del potencial.",
         "concentrationCell": "Configura una celda de concentración de cobre con 0,010 M a la izquierda y 1,0 M a la derecha.",
-        "connectBulb": "Conecta la bombilla para dejar que la celda se descargue hacia el equilibrio donde E es cero."
+        "connectBulb": "Conecta la bombilla para dejar que la celda se descargue hacia el equilibrio donde E es cero.",
+        "newElectrodes": "Reemplaza ambos electrodos por otros con la masa inicial completa, sin cambiar las semiceldas, las concentraciones ni la temperatura."
       }
     },
     "electrolysis": {
@@ -189,6 +200,8 @@
         "powerOnPattern": "Encendida. Corriente de {{value}} amperios.",
         "powerOnBelowMinimum": "Encendida, pero el voltaje está por debajo del mínimo: sin corriente.",
         "powerOff": "Apagada.",
+        "aboveMinimum": "El voltaje supera el mínimo: circula corriente.",
+        "noLongerAboveMinimum": "El voltaje ya no supera el mínimo: la corriente se ha detenido.",
         "newRun": "Nueva prueba: electrolito y electrodos nuevos.",
         "tubeFull": "Un tubo de gas está lleno. La prueba se ha detenido.",
         "anodeDissolved": "El ánodo se ha disuelto. La prueba se ha detenido."

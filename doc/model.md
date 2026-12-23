@@ -82,8 +82,8 @@ Per mole of electrons each side consumes or supplies νᵢ/nᵢ mol ions and, fo
 The Daniell cell can still show a substantial voltage when current becomes negligible.
 Its very large K would require a much smaller Cu²⁺ concentration than the numerical floor
 of 10⁻¹⁵ M. In a concentration cell the two concentrations can approach equality and the
-voltage approaches zero. The model stops transferring charge below 1 µA or at anode
-exhaustion. A running cell can move beyond the concentration slider range.
+voltage approaches zero; within 0.1 mV of zero the model calls it equilibrium and passes no
+current. It also stops transferring charge below 1 µA or at anode exhaustion. A running cell can move beyond the concentration slider range.
 
 Slow, normal and fast represent 10 min, 1 h and 10 h of cell time per second.
 

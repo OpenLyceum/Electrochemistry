@@ -2,14 +2,30 @@ import { ELECTROLYSIS_READOUTS_SETTINGS } from "../../ElectrochemistryConstants.
 /**
  * ElectrolysisReadouts.ts
  *
- * Shared electrode product readout formatting (screen view + summary).
+ * Shared electrode product readout formatting (screen view + summary), and the overall reaction.
  */
 
 import { StringUtils } from "scenerystack/phetcommon";
-import type { ElectrodeMaterial, ElectrodeProduct } from "../../common/model/ElectrolysisSystems.js";
+import type {
+  ElectrodeMaterial,
+  ElectrodeProduct,
+  ElectrolysisSystem,
+} from "../../common/model/ElectrolysisSystems.js";
 import { fixed, formatMass, signed } from "../../common/view/formatValues.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { reportedElectrodeMass } from "../model/ElectrolysisModel.js";
+
+/** Overall reaction (RichText); the plating cells name their electrodes in the current language. */
+export function overallElectrolysisReaction(system: ElectrolysisSystem): string {
+  const strings = StringManager.getInstance().getElectrolysisStrings();
+  return (
+    system.overallReaction ??
+    (system.id === "silverPlating"
+      ? strings.silverPlatingReactionStringProperty
+      : strings.copperPlatingReactionStringProperty
+    ).value
+  );
+}
 
 /** Plain-text measurement of one electrode's product, for readouts and descriptions. */
 export function productReadout(

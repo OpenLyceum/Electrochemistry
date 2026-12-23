@@ -12,10 +12,10 @@ import { NERNST_SCREEN_VIEW_SETTINGS } from "../../ElectrochemistryConstants.js"
  */
 
 import { BooleanProperty, DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack/axon";
-import { Dimension2, roundSymmetric } from "scenerystack/dot";
+import { Bounds2, Dimension2, roundSymmetric } from "scenerystack/dot";
 import { optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Node, RichText, VBox } from "scenerystack/scenery";
+import { AlignBox, Node, RichText, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/ElectrochemistryButtonOptions.js";
@@ -39,6 +39,7 @@ import {
   numberControl,
   pushButton,
 } from "../../common/view/ControlFactory.js";
+import { announceCellRun, cellStatusStringProperty } from "../../common/view/cellStatus.js";
 import { createTimeControl } from "../../common/view/createTimeControl.js";
 import {
   fixed,
@@ -55,11 +56,11 @@ import { GalvanicCellNode } from "../../common/view/GalvanicCellNode.js";
 import { halfCellChoices } from "../../common/view/halfCellChoices.js";
 import ElectrochemistryColors from "../../ElectrochemistryColors.js";
 import {
-  CURRENT_THRESHOLD,
   FONT_SIZE,
   PANEL_SPACING,
   SCREEN_VIEW_MARGIN,
   SIDE_COLUMN_WIDTH,
+  STEP_BUTTON_DT,
 } from "../../ElectrochemistryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { LOG_CONCENTRATION_RANGE, type NernstModel } from "../model/NernstModel.js";
@@ -112,6 +113,7 @@ function nernstStateProperty(model: NernstModel): TReadOnlyProperty<NernstState>
 }
 
 export class NernstScreenView extends ScreenView {
+  private readonly model: NernstModel;
   private readonly cellNode: GalvanicCellNode;
 
   public constructor(model: NernstModel, providedOptions: NernstScreenViewOptions) {
@@ -121,6 +123,7 @@ export class NernstScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
+    this.model = model;
 
     const cell = model.cell;
     const common = StringManager.getInstance().getCommonStrings();
@@ -405,6 +408,15 @@ export class NernstScreenView extends ScreenView {
       common.connectBulbStringProperty,
       a11y.helpText.connectBulbStringProperty,
     );
+    const newElectrodesButton = pushButton(
+      strings.newElectrodesStringProperty,
+      () => {
+        cell.renewElectrodes();
+        this.addAccessibleResponse(a11y.responses.newElectrodesStringProperty.value);
+      },
+      strings.newElectrodesStringProperty,
+      a11y.helpText.newElectrodesStringProperty,
+    );
     const equationCheckbox = checkbox(
       model.showEquationProperty,
       strings.showEquationStringProperty,
@@ -430,17 +442,31 @@ export class NernstScreenView extends ScreenView {
         )}<br>${common.timeStringProperty.value}: ${formatHours(cell.elapsedTimeProperty.value)}`;
       },
     );
+    const statusText = new RichText("", {
+      font: new PhetFont(FONT_SIZE.small),
+      fill: ElectrochemistryColors.poorColorProperty,
+      lineWrap: SIDE_CONTENT_WIDTH,
+    });
+    cellStatusStringProperty(cell).link((status) => {
+      statusText.string = status;
+    });
+    const statusBox = new AlignBox(statusText, {
+      alignBounds: new Bounds2(0, 0, SIDE_CONTENT_WIDTH, NERNST_SCREEN_VIEW_SETTINGS.STATUS_HEIGHT),
+      xAlign: "left",
+      yAlign: "top",
+    });
     const circuitPanel = new ElectrochemistryPanel(
       new VBox({
         align: "left",
         spacing: NERNST_SCREEN_VIEW_SETTINGS.CIRCUIT_PANEL_SPACING,
-        children: [bulbCheckbox, readout, equationCheckbox],
+        children: [bulbCheckbox, newElectrodesButton, equationCheckbox, readout, statusBox],
       }),
       { minWidth: SIDE_COLUMN_WIDTH, maxWidth: SIDE_COLUMN_WIDTH },
     );
-    const timeControl = createTimeControl(model.timer.isPlayingProperty, model.timeSpeedProperty, () =>
-      model.advance(1 / 60),
-    );
+    const timeControl = createTimeControl(model.timer.isPlayingProperty, model.timeSpeedProperty, () => {
+      model.advance(STEP_BUTTON_DT);
+      this.cellNode.step(STEP_BUTTON_DT);
+    });
     const sideColumn = new VBox({
       align: "center",
       spacing: PANEL_SPACING + NERNST_SCREEN_VIEW_SETTINGS.SIDE_COLUMN_SPACING_OFFSET,
@@ -449,14 +475,9 @@ export class NernstScreenView extends ScreenView {
       top: SCREEN_VIEW_MARGIN,
     });
 
-    // Announce reaching equilibrium while the cell runs.
-    const atEquilibriumProperty = new DerivedProperty(
-      [cell.circuitClosedProperty, cell.currentProperty, cell.potentialProperty, cell.elapsedTimeProperty],
-      (closed, current, potential, elapsed) =>
-        closed && elapsed > 0 && Math.abs(current) < CURRENT_THRESHOLD && Math.abs(potential) < 1e-3,
-    );
-    atEquilibriumProperty.lazyLink((atEquilibrium) => {
-      if (atEquilibrium) {
+    announceCellRun(cell, this);
+    cell.statusProperty.lazyLink((status) => {
+      if (status === "equilibrium") {
         this.addAccessibleResponse(a11y.responses.equilibriumStringProperty.value);
       }
     });
@@ -483,6 +504,7 @@ export class NernstScreenView extends ScreenView {
           rightControl,
           temperatureControl,
           bulbCheckbox,
+          newElectrodesButton,
           equationCheckbox,
           timeControl,
           resetAllButton,
@@ -495,7 +517,8 @@ export class NernstScreenView extends ScreenView {
     // No view-only state beyond what the model resets.
   }
 
+  /** Animates only while playing. A zero step still brings the drawing up to date with paused edits. */
   public override step(dt: number): void {
-    this.cellNode.step(dt);
+    this.cellNode.step(this.model.timer.isPlayingProperty.value ? dt : 0);
   }
 }

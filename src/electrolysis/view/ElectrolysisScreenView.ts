@@ -34,12 +34,12 @@ import {
 } from "../../common/view/ControlFactory.js";
 import { createTimeControl } from "../../common/view/createTimeControl.js";
 import {
+  describeCurrent,
   fixed,
   formatConcentration,
   formatCurrent,
   formatMass,
   formatMinutes,
-  fromLog,
   systemNameProperty,
 } from "../../common/view/formatValues.js";
 import ElectrochemistryColors from "../../ElectrochemistryColors.js";
@@ -49,11 +49,17 @@ import {
   PANEL_SPACING,
   SCREEN_VIEW_MARGIN,
   SIDE_COLUMN_WIDTH,
+  STEP_BUTTON_DT,
 } from "../../ElectrochemistryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
-import { type ElectrolysisModel, gasEquationAmounts, supplyAnnouncement } from "../model/ElectrolysisModel.js";
+import {
+  type ElectrolysisModel,
+  gasEquationAmounts,
+  massEquationAmounts,
+  supplyAnnouncement,
+} from "../model/ElectrolysisModel.js";
 import { ElectrolysisCellNode } from "./ElectrolysisCellNode.js";
-import { productReadout } from "./ElectrolysisReadouts.js";
+import { overallElectrolysisReaction, productReadout } from "./ElectrolysisReadouts.js";
 import { ElectrolysisScreenSummaryContent } from "./ElectrolysisScreenSummaryContent.js";
 
 type SelfOptions = {
@@ -73,6 +79,7 @@ const MIDDLE_CONTENT_WIDTH = MIDDLE_WIDTH - 24;
 const SIDE_CONTENT_WIDTH = SIDE_COLUMN_WIDTH - 24;
 
 export class ElectrolysisScreenView extends ScreenView {
+  private readonly model: ElectrolysisModel;
   private readonly apparatus: ElectrolysisCellNode;
 
   public constructor(model: ElectrolysisModel, providedOptions: ElectrolysisScreenViewOptions) {
@@ -81,6 +88,7 @@ export class ElectrolysisScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
+    this.model = model;
 
     const common = StringManager.getInstance().getCommonStrings();
     const strings = StringManager.getInstance().getElectrolysisStrings();
@@ -111,6 +119,8 @@ export class ElectrolysisScreenView extends ScreenView {
         model.minimumVoltageProperty,
         model.cationConcentrationProperty,
         strings.electrolytePatternStringProperty,
+        strings.copperPlatingReactionStringProperty,
+        strings.silverPlatingReactionStringProperty,
         common.cathodeReactionPatternStringProperty,
         common.anodeReactionPatternStringProperty,
         common.overallReactionPatternStringProperty,
@@ -129,7 +139,7 @@ export class ElectrolysisScreenView extends ScreenView {
           reaction: system.anodeReaction,
         });
         overallLine.string = StringUtils.fillIn(common.overallReactionPatternStringProperty.value, {
-          reaction: system.overallReaction,
+          reaction: overallElectrolysisReaction(system),
         });
         minimumLine.string = StringUtils.fillIn(strings.minimumVoltagePatternStringProperty.value, {
           value: fixed(model.minimumVoltageProperty.value, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.MINIMUM_LINE_DECIMALS),
@@ -157,6 +167,7 @@ export class ElectrolysisScreenView extends ScreenView {
     const anodeText = readout();
     const cationText = readout();
     const statusText = readout(ElectrochemistryColors.poorColorProperty);
+    statusText.lineWrap = MIDDLE_CONTENT_WIDTH;
     // A system with a dissolving anode collects no gas, so that is what finished its run.
     const statusProperty = new DerivedProperty(
       [
@@ -287,7 +298,9 @@ export class ElectrolysisScreenView extends ScreenView {
       () => {
         const system = model.systemProperty.value;
         const charge = model.chargeProperty.value;
-        chargeLine.string = StringUtils.fillIn(strings.chargePatternStringProperty.value, { value: fixed(charge, 0) });
+        chargeLine.string = StringUtils.fillIn(strings.chargePatternStringProperty.value, {
+          value: fixed(charge, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.CALCULATION_CHARGE_DECIMALS),
+        });
         electronLine.string = StringUtils.fillIn(strings.electronMolesPatternStringProperty.value, {
           value: moles(charge / FARADAY),
         });
@@ -315,9 +328,10 @@ export class ElectrolysisScreenView extends ScreenView {
       { minWidth: MIDDLE_WIDTH, maxWidth: MIDDLE_WIDTH, visibleProperty: model.showCalculationProperty },
     );
 
-    const timeControl = createTimeControl(model.timer.isPlayingProperty, model.timeSpeedProperty, () =>
-      model.stepFrame(1 / 60),
-    );
+    const timeControl = createTimeControl(model.timer.isPlayingProperty, model.timeSpeedProperty, () => {
+      model.stepFrame(STEP_BUTTON_DT);
+      this.apparatus.step(STEP_BUTTON_DT);
+    });
     const middleColumn = new VBox({
       align: "center",
       spacing: PANEL_SPACING,
@@ -417,7 +431,7 @@ export class ElectrolysisScreenView extends ScreenView {
           ? a11y.responses.powerOffStringProperty.value
           : kind === "current"
             ? StringUtils.fillIn(a11y.responses.powerOnPatternStringProperty.value, {
-                value: formatCurrent(model.currentProperty.value),
+                value: describeCurrent(model.currentProperty.value),
               })
             : kind === "tubeFull"
               ? a11y.responses.tubeFullStringProperty.value
@@ -425,6 +439,15 @@ export class ElectrolysisScreenView extends ScreenView {
                 ? a11y.responses.anodeDissolvedStringProperty.value
                 : a11y.responses.powerOnBelowMinimumStringProperty.value;
       this.addAccessibleResponse(text);
+    });
+
+    // Crossing the minimum voltage starts or stops the current; other voltage changes stay silent.
+    model.aboveMinimumProperty.lazyLink((above) => {
+      if (model.powerOnProperty.value && !model.finishedProperty.value) {
+        this.addAccessibleResponse(
+          (above ? a11y.responses.aboveMinimumStringProperty : a11y.responses.noLongerAboveMinimumStringProperty).value,
+        );
+      }
     });
 
     const resetAllButton = new ResetAllButton({
@@ -457,13 +480,15 @@ export class ElectrolysisScreenView extends ScreenView {
     // No view-only state beyond what the model resets.
   }
 
+  /** Animates only while playing. A zero step still brings the drawing up to date with paused edits. */
   public override step(dt: number): void {
-    this.apparatus.step(dt);
+    this.apparatus.step(this.model.timer.isPlayingProperty.value ? dt : 0);
   }
 }
 
+/** Moles to the six decimals the mass and volume lines are worked out from. */
 function moles(value: number): string {
-  return value === 0 ? "0" : fromLog(Math.log10(value), 3);
+  return fixed(value, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.CALCULATION_MOLES_DECIMALS);
 }
 
 /** Heading, moles and mass or volume of one electrode's product after `charge` C. */
@@ -486,12 +511,13 @@ function calculationLines(product: ElectrodeProduct, electrode: string, charge: 
     }),
   ];
   if (product.kind === "metal") {
+    const mass = massEquationAmounts(amount, product.molarMass);
     lines.push(
       StringUtils.fillIn(strings.productMassPatternStringProperty.value, {
         formula,
-        moles: moles(amount),
-        molarMass: fixed(product.molarMass, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.CALCULATION_LINES_DECIMALS),
-        value: formatMass(amount * product.molarMass),
+        moles: moles(mass.moles),
+        molarMass: fixed(mass.molarMass, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.CALCULATION_LINES_DECIMALS),
+        value: formatMass(mass.grams),
       }),
     );
   } else {
@@ -499,7 +525,7 @@ function calculationLines(product: ElectrodeProduct, electrode: string, charge: 
     lines.push(
       StringUtils.fillIn(strings.productVolumePatternStringProperty.value, {
         formula,
-        moles: moles(amount),
+        moles: moles(volume.moles),
         molarVolume: fixed(volume.molarVolumeLiters, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.CALCULATION_LINES_DECIMALS),
         liters: fixed(volume.liters, ELECTROLYSIS_SCREEN_VIEW_SETTINGS.LITERS_FIXED_DECIMALS),
         value: fixed(volume.milliliters, 1),

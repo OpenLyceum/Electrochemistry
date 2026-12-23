@@ -54,18 +54,40 @@ import {
 /** Molar volume of an ideal gas at 25 °C and 1 atm (mL/mol): 24 465 mL. */
 const MOLAR_GAS_VOLUME = ((GAS_CONSTANT * STANDARD_TEMPERATURE) / STANDARD_PRESSURE) * 1e6;
 
+/** Rounds to what a readout with this many decimals shows. */
+function shown(value: number, decimals: number): number {
+  return Number(toFixed(value, decimals));
+}
+
 /**
- * Amounts for the Faraday gas-volume line. Litres are the millilitre reading divided by 1000,
- * so "0.0634 L = 63.4 mL" multiplies out, and litres per mole stays the textbook 24.47.
+ * Amounts for the Faraday mass line, computed from the figures shown so that the line multiplies
+ * out. Six decimals of a mole keep the result within 0.0001 g of the unrounded mass.
+ */
+export function massEquationAmounts(
+  molesAmount: number,
+  molarMass: number,
+): { moles: number; molarMass: number; grams: number } {
+  const moles = shown(molesAmount, 6);
+  const shownMolarMass = shown(molarMass, 3);
+  return { moles, molarMass: shownMolarMass, grams: shown(moles * shownMolarMass, 3) };
+}
+
+/**
+ * Amounts for the Faraday gas-volume line, computed from the figures shown so that it multiplies
+ * out. Litres are the millilitre reading divided by 1000, so "0.0634 L = 63.4 mL" does too.
  */
 export function gasEquationAmounts(molesAmount: number): {
+  moles: number;
   molarVolumeLiters: number;
   liters: number;
   milliliters: number;
 } {
-  const milliliters = Number(toFixed(molesAmount * MOLAR_GAS_VOLUME, 1));
+  const moles = shown(molesAmount, 6);
+  const molarVolumeLiters = shown(MOLAR_GAS_VOLUME / 1000, 3);
+  const milliliters = shown(moles * molarVolumeLiters * 1000, 1);
   return {
-    molarVolumeLiters: MOLAR_GAS_VOLUME / 1000,
+    moles,
+    molarVolumeLiters,
     liters: milliliters / 1000,
     milliliters,
   };
@@ -168,6 +190,9 @@ export class ElectrolysisModel implements TModel {
   /** Decomposition voltage at the present concentration (V). */
   public readonly minimumVoltageProperty: TReadOnlyProperty<number>;
 
+  /** The supply is set above the decomposition voltage, whether or not it is switched on. */
+  public readonly aboveMinimumProperty: TReadOnlyProperty<boolean>;
+
   public readonly cathodeMassProperty: TReadOnlyProperty<number>;
   public readonly anodeMassProperty: TReadOnlyProperty<number>;
   public readonly cathodeGasVolumeProperty: TReadOnlyProperty<number>;
@@ -176,9 +201,17 @@ export class ElectrolysisModel implements TModel {
   public readonly finishedProperty: TReadOnlyProperty<boolean>;
 
   public constructor() {
+    // Linked before anything derived from the system, so those never see the new system with the
+    // old concentration and charge.
+    this.systemProperty.lazyLink(() => this.restartRun());
+
     this.minimumVoltageProperty = new DerivedProperty(
       [this.systemProperty, this.cationConcentrationProperty],
       (system, concentration) => minimumVoltage(system, concentration),
+    );
+    this.aboveMinimumProperty = new DerivedProperty(
+      [this.voltageProperty, this.minimumVoltageProperty],
+      (voltage, minimum) => voltage > minimum,
     );
     const electrodeMass = (which: "cathode" | "anode") =>
       new DerivedProperty([this.systemProperty, this.chargeProperty], (system, charge) =>
@@ -211,8 +244,6 @@ export class ElectrolysisModel implements TModel {
       ],
       (system, voltage, on, concentration, finished) => (on && !finished ? current(system, voltage, concentration) : 0),
     );
-
-    this.systemProperty.lazyLink(() => this.restartRun());
   }
 
   /** Fresh electrolyte, electrodes and empty gas tubes; the supply setting is kept. */
@@ -223,9 +254,10 @@ export class ElectrolysisModel implements TModel {
   }
 
   public reset(): void {
+    // Off first: resetting the voltage then starts or stops no current.
+    this.powerOnProperty.reset();
     this.systemProperty.reset();
     this.voltageProperty.reset();
-    this.powerOnProperty.reset();
     this.timer.reset();
     this.timeSpeedProperty.reset();
     this.showCalculationProperty.reset();

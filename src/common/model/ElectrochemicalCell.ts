@@ -14,7 +14,7 @@ import { ELECTROCHEMICAL_CELL_NUMERICS } from "../../ElectrochemistryConstants.j
  *
  *   I = |E| / (R + R_MT / [Ox]_cathode)
  *
- * R is the bulb, wires and solutions; R_MT / [Ox] is the resistance of bringing ions to the cathode,
+ * except within 0.1 mV of zero, which counts as equilibrium: no current. R is the bulb, wires and solutions; R_MT / [Ox] is the resistance of bringing ions to the cathode,
  * so the current dies away as the cathode's ion is used up. Each substep moves charge I·dt: the
  * cathode's ion is reduced (its metal plates out) and the anode's metal dissolves into ions.
  * Substeps are limited so that neither ion amount changes by more than a few percent, which keeps
@@ -28,6 +28,7 @@ import {
   CONCENTRATION_FLOOR,
   CURRENT_THRESHOLD,
   ELECTRODE_MASS,
+  EQUILIBRIUM_POTENTIAL,
   FARADAY,
   HALF_CELL_VOLUME,
   MASS_TRANSPORT_RESISTANCE,
@@ -39,6 +40,14 @@ import { HALF_CELLS, type HalfCell, isGasElectrode } from "./HalfCells.js";
 import { electrodePotential } from "./Nernst.js";
 
 export type Side = "left" | "right";
+
+/** Why no current flows, or "none" while it does (or the bulb has not been run yet). */
+export type CellStatus = "openCircuit" | "anodeGone" | "equilibrium" | "currentDied" | "none";
+
+/** Whether a cell potential (V) counts as zero: the one equilibrium test of the sim. */
+export function isEquilibriumPotential(potential: number): boolean {
+  return Math.abs(potential) <= EQUILIBRIUM_POTENTIAL;
+}
 
 export type ElectrochemicalCellOptions = {
   leftHalfCell?: HalfCell;
@@ -122,6 +131,9 @@ export class ElectrochemicalCell {
   /** An anode made of metal has dissolved away completely. */
   public readonly anodeGoneProperty: TReadOnlyProperty<boolean>;
 
+  /** Why the cell is not running. Equilibrium and a dead current need the cell to have run. */
+  public readonly statusProperty: TReadOnlyProperty<CellStatus>;
+
   public constructor(options?: ElectrochemicalCellOptions) {
     const initialConcentration = options?.initialConcentration ?? 1;
     this.left = new HalfCellState(options?.leftHalfCell ?? HALF_CELLS.zn, initialConcentration);
@@ -173,6 +185,32 @@ export class ElectrochemicalCell {
       { units: "A" },
     );
 
+    this.statusProperty = new DerivedProperty(
+      [
+        this.saltBridgeProperty,
+        this.anodeGoneProperty,
+        this.circuitClosedProperty,
+        this.currentProperty,
+        this.elapsedTimeProperty,
+        this.potentialProperty,
+      ],
+      (saltBridge, anodeGone, closed, current, elapsed, potential): CellStatus => {
+        if (!saltBridge) {
+          return "openCircuit";
+        }
+        if (anodeGone) {
+          return "anodeGone";
+        }
+        if (!closed || elapsed <= 0) {
+          return "none";
+        }
+        if (isEquilibriumPotential(potential)) {
+          return "equilibrium";
+        }
+        return Math.abs(current) < CURRENT_THRESHOLD ? "currentDied" : "none";
+      },
+    );
+
     // A new half-cell gets fresh solution and a fresh electrode; the run starts over.
     const rebuild = (state: HalfCellState) => () => {
       state.refresh();
@@ -193,9 +231,17 @@ export class ElectrochemicalCell {
 
   /** Fresh solutions and electrodes in both beakers; the run's time and charge start over. */
   public rebuild(): void {
+    // Restarted first, so no intermediate state counts as the end of the old run.
+    this.restartRun();
     this.left.refresh();
     this.right.refresh();
+  }
+
+  /** Full-mass electrodes in the solutions as they are; the run's time and charge start over. */
+  public renewElectrodes(): void {
     this.restartRun();
+    this.left.massProperty.value = ELECTRODE_MASS;
+    this.right.massProperty.value = ELECTRODE_MASS;
   }
 
   /** Keeps the solutions and electrodes as they are but starts the run's time and charge over. */
@@ -210,6 +256,9 @@ export class ElectrochemicalCell {
       return 0;
     }
     const potential = this.potentialProperty.value;
+    if (isEquilibriumPotential(potential)) {
+      return 0;
+    }
     const cathode = potential > 0 ? this.right : this.left;
     const resistance =
       CIRCUIT_RESISTANCE +
@@ -271,11 +320,12 @@ export class ElectrochemicalCell {
   }
 
   public reset(): void {
+    // The run ends first, so no intermediate state counts as the end of the old run.
+    this.circuitClosedProperty.reset();
+    this.restartRun();
     this.left.reset();
     this.right.reset();
     this.temperatureProperty.reset();
     this.saltBridgeProperty.reset();
-    this.circuitClosedProperty.reset();
-    this.restartRun();
   }
 }

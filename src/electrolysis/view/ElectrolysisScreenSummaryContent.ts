@@ -10,7 +10,7 @@ import { DerivedProperty } from "scenerystack/axon";
 import { localeProperty } from "scenerystack/joist";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
-import { fixed, formatCurrent, formatMinutes, systemNameProperty } from "../../common/view/formatValues.js";
+import { describeCurrent, fixed, formatMinutes, systemNameProperty } from "../../common/view/formatValues.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { ElectrolysisModel } from "../model/ElectrolysisModel.js";
 import { productReadout } from "./ElectrolysisReadouts.js";
@@ -53,7 +53,7 @@ export class ElectrolysisScreenSummaryContent extends ScreenSummaryContent {
           system: systemNameProperty(system.id).value,
           voltage: fixed(voltage, ELECTROLYSIS_SCREEN_SUMMARY_CONTENT_SETTINGS.CURRENT_DETAILS_PROPERTY_DECIMALS),
           power: on ? a11y.powerOnStateStringProperty.value : a11y.powerOffStateStringProperty.value,
-          current: formatCurrent(current),
+          current: describeCurrent(current),
           charge: fixed(charge, 0),
           time: formatMinutes(elapsed),
           products: `${products}.`,

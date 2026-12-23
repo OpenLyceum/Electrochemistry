@@ -28,6 +28,7 @@ import { materialColor } from "../../common/view/halfCellColors.js";
 import { MeterNode } from "../../common/view/MeterNode.js";
 import ElectrochemistryColors from "../../ElectrochemistryColors.js";
 import {
+  CURRENT_THRESHOLD,
   ELECTRODE_MASS,
   FONT_SIZE,
   FULL_BRIGHTNESS_CURRENT,
@@ -489,14 +490,16 @@ export class ElectrolysisCellNode extends Node {
     }
   }
 
+  /** Moves the electrons and bubbles; with `dt` 0 (paused) only shows or hides them with the current. */
   public step(dt: number): void {
     const current = this.model.currentProperty.value;
-    const strength = current > 0 ? 0.15 + 0.85 * Math.min(1, current / FULL_BRIGHTNESS_CURRENT) : 0;
+    const flowing = current > CURRENT_THRESHOLD;
+    const strength = flowing ? 0.15 + 0.85 * Math.min(1, current / FULL_BRIGHTNESS_CURRENT) : 0;
     this.cathodeElectrons?.step(dt, ELECTRON_SPEED * strength);
     this.anodeElectrons?.step(dt, ELECTRON_SPEED * strength);
     if (this.cathodeElectrons && this.anodeElectrons) {
-      this.cathodeElectrons.visible = current > 0;
-      this.anodeElectrons.visible = current > 0;
+      this.cathodeElectrons.visible = flowing;
+      this.anodeElectrons.visible = flowing;
     }
     for (const [view, volume] of [
       [this.cathodeView, this.model.cathodeGasVolumeProperty.value],
@@ -504,8 +507,8 @@ export class ElectrolysisCellNode extends Node {
     ] as const) {
       const gasLevel = TUBE_TOP + (Math.min(volume, GAS_TUBE_CAPACITY) / GAS_TUBE_CAPACITY) * TUBE_SCALE_LENGTH;
       for (const bubble of view.bubbles.children) {
-        bubble.visible = current > 0 && bubble.y > gasLevel;
-        if (current > 0) {
+        bubble.visible = flowing && bubble.y > gasLevel;
+        if (flowing) {
           bubble.y -= BUBBLE_SPEED * (ELECTROLYSIS_CELL_NODE_SETTINGS.STEP_Y_OFFSET + strength) * dt;
           if (bubble.y < gasLevel) {
             bubble.y = GAS_PLATE_TOP;

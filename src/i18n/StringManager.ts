@@ -118,6 +118,11 @@ export class StringManager {
     return stringProperties.electrolysis;
   }
 
+  /** Accessibility strings shared by several screens: current, bulb and run-down announcements. */
+  public getCommonA11yStrings() {
+    return stringProperties.a11y.common;
+  }
+
   /** Accessibility strings for the Galvanic Cell screen. */
   public getGalvanicCellA11yStrings() {
     return stringProperties.a11y.galvanicCell;

@@ -48,10 +48,14 @@ export type ElectrolysisSystem = {
   readonly electrolytePlain: string;
   readonly anodeMaterial: ElectrodeMaterial;
   readonly cathodeMaterial: ElectrodeMaterial;
-  /** Half-reactions and overall reaction (RichText). */
+  /** Half-reactions (RichText). */
   readonly cathodeReaction: string;
   readonly anodeReaction: string;
-  readonly overallReaction: string;
+  /**
+   * Overall reaction (RichText), or null when plating only moves metal from the anode to the
+   * cathode: that is told in words, so the view takes it from the translated strings.
+   */
+  readonly overallReaction: string | null;
   readonly cathodeProduct: ElectrodeProduct;
   readonly anodeProduct: ElectrodeProduct;
   /** Standard decomposition voltage (V). */
@@ -80,7 +84,7 @@ export const ELECTROLYSIS_SYSTEMS: Record<ElectrolysisSystemId, ElectrolysisSyst
     cathodeMaterial: "copper",
     cathodeReaction: `Cu<sup>2+</sup>(aq) + 2${E} → Cu(s)`,
     anodeReaction: `Cu(s) → Cu<sup>2+</sup>(aq) + 2${E}`,
-    overallReaction: "Cu(s, anode) → Cu(s, cathode)",
+    overallReaction: null,
     cathodeProduct: { kind: "metal", formula: "Cu", electrons: 2, molarMass: 63.546, dissolves: false },
     anodeProduct: { kind: "metal", formula: "Cu", electrons: 2, molarMass: 63.546, dissolves: true },
     minimumVoltage: 0,
@@ -97,7 +101,7 @@ export const ELECTROLYSIS_SYSTEMS: Record<ElectrolysisSystemId, ElectrolysisSyst
     cathodeMaterial: "steel",
     cathodeReaction: `Ag<sup>+</sup>(aq) + ${E} → Ag(s)`,
     anodeReaction: `Ag(s) → Ag<sup>+</sup>(aq) + ${E}`,
-    overallReaction: "Ag(s, anode) → Ag(s, spoon)",
+    overallReaction: null,
     cathodeProduct: { kind: "metal", formula: "Ag", electrons: 1, molarMass: 107.868, dissolves: false },
     anodeProduct: { kind: "metal", formula: "Ag", electrons: 1, molarMass: 107.868, dissolves: true },
     minimumVoltage: 0,

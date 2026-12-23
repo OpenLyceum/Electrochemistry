@@ -12,8 +12,8 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import type { HalfCellState } from "../../common/model/ElectrochemicalCell.js";
 import {
+  describeCurrent,
   formatConcentration,
-  formatCurrent,
   formatPotential,
   halfCellNameProperty,
 } from "../../common/view/formatValues.js";
@@ -24,6 +24,7 @@ import type { GalvanicCellModel } from "../model/GalvanicCellModel.js";
 export class GalvanicCellScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: GalvanicCellModel) {
     const a11y = StringManager.getInstance().getGalvanicCellA11yStrings();
+    const commonA11y = StringManager.getInstance().getCommonA11yStrings();
     const cell = model.cell;
     const halfCellDescription = (state: HalfCellState) =>
       StringUtils.fillIn(a11y.halfCellPatternStringProperty.value, {
@@ -54,7 +55,7 @@ export class GalvanicCellScreenSummaryContent extends ScreenSummaryContent {
           });
         }
         if (Math.abs(current) > CURRENT_THRESHOLD) {
-          state += ` ${StringUtils.fillIn(a11y.currentPatternStringProperty.value, { value: formatCurrent(current) })}`;
+          state += ` ${StringUtils.fillIn(commonA11y.currentPatternStringProperty.value, { value: describeCurrent(current) })}`;
         }
         return StringUtils.fillIn(a11y.currentDetailsPatternStringProperty.value, {
           left: halfCellDescription(cell.left),

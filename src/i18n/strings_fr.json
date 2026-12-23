@@ -77,6 +77,7 @@
     "celsiusPattern": "{{value}} °C",
     "swap": "Inverser les demi-piles",
     "concentrationCell": "Pile de concentration",
+    "newElectrodes": "Nouvelles électrodes",
     "showEquation": "Équation",
     "chartTitle": "Potentiel de la pile en fonction du quotient réactionnel",
     "xAxis": "log<sub>10</sub> Q",
@@ -84,7 +85,7 @@
     "standardLabel": "Q = 1 : E = E°",
     "equilibriumLabel": "Q = K : E = 0",
     "offChartPattern": "Q = K à log Q = {{value}}, hors du graphique",
-    "asWrittenPattern": "Telle qu'écrite (anode à gauche, cathode à droite) : {{reaction}}",
+    "asWrittenPattern": "Telle qu'écrite (anode à gauche, cathode à droite) :<br>{{reaction}}",
     "concentrationCellReactionPattern": "{{ion}}(aq, droite) → {{ion}}(aq, gauche)",
     "quotientPattern": "Q = {{expression}} = {{value}}",
     "electronsPattern": "n = {{value}} électrons",
@@ -106,6 +107,8 @@
     "newRun": "Nouvel essai",
     "showCalculation": "Afficher le calcul",
     "electrolytePattern": "Électrolyte : {{formula}}(aq), {{value}} M",
+    "copperPlatingReaction": "Cu(s, anode) → Cu(s, cathode)",
+    "silverPlatingReaction": "Ag(s, anode) → Ag(s, cuillère)",
     "minimumVoltagePattern": "Tension minimale : {{value}} V",
     "belowMinimum": "Sous la tension minimale : aucun courant.",
     "tubeFull": "Un tube à gaz est plein. Commencez un nouvel essai.",
@@ -117,8 +120,8 @@
     "chargePattern": "Q = ∫I dt = {{value}} C",
     "electronMolesPattern": "n(e<sup>−</sup>) = Q / F = {{value}} mol",
     "productMolesPattern": "n({{formula}}) = n(e<sup>−</sup>) / {{electrons}} = {{value}} mol",
-    "productMassPattern": "m({{formula}}) = {{moles}} mol × {{molarMass}} g/mol = {{value}} g",
-    "productVolumePattern": "V({{formula}}) = {{moles}} mol × {{molarVolume}} L/mol = {{liters}} L = {{value}} mL",
+    "productMassPattern": "m({{formula}}) = {{moles}} mol × {{molarMass}} g/mol<br>= {{value}} g",
+    "productVolumePattern": "V({{formula}}) = {{moles}} mol × {{molarVolume}} L/mol<br>= {{liters}} L = {{value}} mL",
     "plated": "déposé",
     "dissolved": "dissous",
     "productHeadingPattern": "{{electrode}} : {{formula}} {{action}}",
@@ -126,6 +129,18 @@
     "supplyCaption": "Alimentation c.c."
   },
   "a11y": {
+    "common": {
+      "currentPattern": "Un courant de {{value}} ampères circule.",
+      "noCurrent": "Aucun courant ne circule.",
+      "lessThanPattern": "moins de {{value}}",
+      "responses": {
+        "bulbConnectedPattern": "Ampoule branchée. Les électrons circulent de l'anode de {{anode}} vers la cathode de {{cathode}}, et l'ampoule s'allume.",
+        "bulbConnectedNoCurrent": "Ampoule branchée, mais aucun courant ne circule.",
+        "bulbDisconnected": "Ampoule débranchée. Aucun courant ne circule.",
+        "currentDied": "Le courant s'est éteint : l'ion de la cathode est épuisé.",
+        "anodeGone": "L'anode s'est entièrement dissoute."
+      }
+    },
     "galvanicCell": {
       "screenSummary": {
         "playArea": "La zone de jeu montre une pile galvanique : deux béchers, chacun avec une électrode métallique plongée dans une solution de son ion, reliés par un pont salin. Un voltmètre est branché entre les électrodes, et un fil muni d'une ampoule et d'un interrupteur les relie.",
@@ -135,16 +150,10 @@
       "currentDetailsPattern": "Gauche : {{left}}. Droite : {{right}}. Le voltmètre indique {{voltage}} volts. {{state}}",
       "anodeIsPattern": "L'électrode de {{anode}} est l'anode et l'électrode de {{cathode}} est la cathode.",
       "noReaction": "Les deux électrodes sont au même potentiel.",
-      "currentPattern": "Un courant de {{value}} ampères circule.",
       "halfCellPattern": "{{name}}, {{concentration}} molaire",
       "responses": {
-        "bulbConnectedPattern": "Ampoule branchée. Les électrons circulent de l'anode de {{anode}} vers la cathode de {{cathode}}, et l'ampoule s'allume.",
-        "bulbConnectedNoCurrent": "Ampoule branchée, mais aucun courant ne circule.",
-        "bulbDisconnected": "Ampoule débranchée. Aucun courant ne circule.",
         "saltBridgeRemoved": "Pont salin retiré. Le circuit est ouvert et le voltmètre indique zéro.",
         "saltBridgeInsertedPattern": "Pont salin en place. Le voltmètre indique {{value}} volts.",
-        "currentDied": "Le courant s'est éteint : l'ion de la cathode est épuisé.",
-        "anodeGone": "L'anode s'est entièrement dissoute.",
         "newCell": "Solutions et électrodes neuves."
       },
       "helpText": {
@@ -158,14 +167,15 @@
     "nernst": {
       "screenSummary": {
         "playArea": "La zone de jeu montre une petite pile galvanique, un graphique du potentiel de la pile en fonction du logarithme du quotient réactionnel, et l'équation de Nernst calculée pour les concentrations actuelles.",
-        "controlArea": "La zone de contrôle comporte des menus pour les deux demi-piles, des curseurs pour la concentration de chaque ion et la température, des boutons pour inverser les demi-piles et construire une pile de concentration, une case pour brancher l'ampoule, les commandes de temps et Tout réinitialiser.",
+        "controlArea": "La zone de contrôle comporte des menus pour les deux demi-piles, des curseurs pour la concentration de chaque ion et la température, des boutons pour inverser les demi-piles et construire une pile de concentration, une case pour brancher l'ampoule, un bouton Nouvelles électrodes, les commandes de temps et Tout réinitialiser.",
         "interactionHint": "Modifiez une concentration et observez le potentiel se déplacer le long de la droite de Nernst."
       },
-      "currentDetailsPattern": "Q vaut {{q}} et log Q vaut {{logQ}}. E standard vaut {{standard}} volts et E vaut {{value}} volts. {{verdict}}",
+      "currentDetailsPattern": "Q vaut {{q}} et log Q vaut {{logQ}}. E standard vaut {{standard}} volts et E vaut {{value}} volts. {{verdict}} {{current}}",
       "responses": {
         "swapped": "Demi-piles inversées. La réaction telle qu'écrite est inversée.",
         "concentrationCell": "Pile de concentration au cuivre : 0,010 molaire à gauche, 1,0 molaire à droite.",
-        "equilibrium": "La pile a atteint l'équilibre : E est nul et Q est égal à K."
+        "equilibrium": "La pile a atteint l'équilibre : E est nul et Q est égal à K.",
+        "newElectrodes": "Électrodes neuves. Les concentrations restent inchangées."
       },
       "helpText": {
         "leftConcentration": "Ajustez la concentration ionique à gauche sur une échelle logarithmique pour modifier le quotient réactionnel Q et le potentiel de la pile.",
@@ -173,7 +183,8 @@
         "temperature": "Ajustez la température pour modifier la pente de la droite de Nernst.",
         "swap": "Inversez les demi-piles de gauche et de droite, ce qui inverse la réaction telle qu'écrite et le signe du potentiel.",
         "concentrationCell": "Montez une pile de concentration au cuivre avec 0,010 M à gauche et 1,0 M à droite.",
-        "connectBulb": "Branchez l'ampoule pour laisser la pile se décharger vers l'équilibre où E est nul."
+        "connectBulb": "Branchez l'ampoule pour laisser la pile se décharger vers l'équilibre où E est nul.",
+        "newElectrodes": "Remplacez les deux électrodes par des électrodes de masse initiale, sans changer les demi-piles, les concentrations ni la température."
       }
     },
     "electrolysis": {
@@ -189,6 +200,8 @@
         "powerOnPattern": "Sous tension. Courant de {{value}} ampères.",
         "powerOnBelowMinimum": "Sous tension, mais la tension est inférieure au minimum : aucun courant.",
         "powerOff": "Hors tension.",
+        "aboveMinimum": "La tension dépasse la tension minimale : le courant circule.",
+        "noLongerAboveMinimum": "La tension ne dépasse plus la tension minimale : le courant s'est arrêté.",
         "newRun": "Nouvel essai : électrolyte et électrodes neufs.",
         "tubeFull": "Un tube à gaz est plein. L'essai s'est arrêté.",
         "anodeDissolved": "L'anode s'est dissoute. L'essai s'est arrêté."

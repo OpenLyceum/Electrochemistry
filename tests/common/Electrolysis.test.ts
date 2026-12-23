@@ -4,15 +4,21 @@
  * Faraday's-law amounts and the decomposition voltage.
  */
 
+import { toFixed } from "scenerystack/dot";
 import { TimeSpeed } from "scenerystack/scenery-phet";
 import { describe, expect, it } from "vitest";
-import { ELECTROLYSIS_SYSTEM_LIST, ELECTROLYSIS_SYSTEMS } from "../../src/common/model/ElectrolysisSystems.js";
+import {
+  ELECTROLYSIS_SYSTEM_LIST,
+  ELECTROLYSIS_SYSTEMS,
+  productMoles,
+} from "../../src/common/model/ElectrolysisSystems.js";
 import { ELECTRODE_MASS, FARADAY, GAS_TUBE_CAPACITY } from "../../src/ElectrochemistryConstants.js";
 import {
   current,
   ElectrolysisModel,
   gasEquationAmounts,
   gasVolume,
+  massEquationAmounts,
   metalMassChange,
   reportedElectrodeMass,
   supplyAnnouncement,
@@ -40,6 +46,26 @@ describe("electrolysis readouts", () => {
     expect(volume.milliliters).toBeCloseTo(63.4, 5);
     expect(volume.liters * 1000).toBe(volume.milliliters);
     expect(volume.molarVolumeLiters).toBeCloseTo(24.47, 2);
+  });
+
+  it("works out masses and volumes that match the figures shown", () => {
+    // 2700 C: 0.0140 mol × 63.55 g/mol used to be shown as 0.889 g.
+    for (let charge = 0; charge <= 2700; charge += 7.3) {
+      for (const { cathodeProduct: product } of ELECTROLYSIS_SYSTEM_LIST) {
+        const amount = productMoles(product, charge);
+        if (product.kind === "metal") {
+          const mass = massEquationAmounts(amount, product.molarMass);
+          const line = Number(toFixed(mass.moles, 6)) * Number(toFixed(mass.molarMass, 3));
+          expect(toFixed(line, 3)).toBe(toFixed(mass.grams, 3));
+          expect(Math.abs(mass.grams - amount * product.molarMass)).toBeLessThan(0.0006);
+        } else {
+          const volume = gasEquationAmounts(amount);
+          const line = Number(toFixed(volume.moles, 6)) * Number(toFixed(volume.molarVolumeLiters, 3)) * 1000;
+          expect(toFixed(line, 1)).toBe(toFixed(volume.milliliters, 1));
+          expect(Math.abs(volume.milliliters - gasVolume(product, charge))).toBeLessThan(0.1);
+        }
+      }
+    }
   });
 
   it("reports plated metal on an inert electrode without the 10 g baseline", () => {
@@ -146,5 +172,38 @@ describe("ElectrolysisModel", () => {
     }
     expect(model.cationConcentrationProperty.value).toBeLessThan(0.5);
     expect(model.minimumVoltageProperty.value).toBeGreaterThan(start);
+  });
+
+  it("never pairs a new system with the old concentration", () => {
+    const model = new ElectrolysisModel();
+    model.systemProperty.value = ELECTROLYSIS_SYSTEMS.silverPlating;
+    // Between the CuCl₂ minimum at its own 0.5 M and the one at silver's 0.1 M.
+    model.voltageProperty.value = 1.05;
+    const seen: boolean[] = [];
+    model.aboveMinimumProperty.lazyLink((above) => seen.push(above));
+    model.systemProperty.value = ELECTROLYSIS_SYSTEMS.copperChloride;
+    expect(model.aboveMinimumProperty.value).toBe(true);
+    expect(seen).toEqual([]);
+  });
+
+  it("resets everything after a run", () => {
+    const model = new ElectrolysisModel();
+    model.systemProperty.value = ELECTROLYSIS_SYSTEMS.copperChloride;
+    model.voltageProperty.value = 5;
+    model.powerOnProperty.value = true;
+    model.showCalculationProperty.value = true;
+    model.timeSpeedProperty.value = TimeSpeed.FAST;
+    model.advance(100);
+    expect(model.chargeProperty.value).toBeGreaterThan(0);
+    model.reset();
+    expect(model.systemProperty.value).toBe(ELECTROLYSIS_SYSTEMS.copperPlating);
+    expect(model.voltageProperty.value).toBe(3);
+    expect(model.powerOnProperty.value).toBe(false);
+    expect(model.showCalculationProperty.value).toBe(false);
+    expect(model.timeSpeedProperty.value).toBe(TimeSpeed.NORMAL);
+    expect(model.cationConcentrationProperty.value).toBe(0.5);
+    expect(model.chargeProperty.value).toBe(0);
+    expect(model.elapsedTimeProperty.value).toBe(0);
+    expect(model.cathodeMassProperty.value).toBe(ELECTRODE_MASS);
   });
 });

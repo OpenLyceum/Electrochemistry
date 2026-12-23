@@ -110,7 +110,7 @@ export class HalfCellBeakerNode extends Node {
       this.clearIons();
     });
     state.massProperty.link(() => this.resizeElectrode());
-    this.syncIonCount();
+    this.syncIonCount(false);
   }
 
   /** Where wires attach, in local coordinates. */
@@ -269,10 +269,13 @@ export class HalfCellBeakerNode extends Node {
     this.ionLayer.addChild(node);
   }
 
-  /** Adds or removes ions so their number follows the concentration. */
-  private syncIonCount(): void {
+  /**
+   * Adds or removes ions so their number follows the concentration. Ions the running cell forms
+   * appear beside the electrode; those of a paused edit spread through the solution.
+   */
+  private syncIonCount(running: boolean): void {
     const target = Math.min(MAX_IONS, roundSymmetric(this.state.concentrationProperty.value * IONS_PER_MOLAR));
-    const growing = this.particles.length > 0;
+    const growing = running && this.particles.length > 0;
     while (this.particles.length < target) {
       this.addParticle(growing ? this.besideElectrode() : this.randomPosition());
     }
@@ -293,9 +296,15 @@ export class HalfCellBeakerNode extends Node {
     }
   }
 
-  /** Animates the ions and the hydrogen electrode's bubbles (H₂ is fed in continuously). */
+  /**
+   * Animates the ions and the hydrogen electrode's bubbles (H₂ is fed in continuously). With
+   * `dt` 0 (paused) only the number of ions follows the model.
+   */
   public step(dt: number): void {
-    this.syncIonCount();
+    this.syncIonCount(dt > 0);
+    if (dt === 0) {
+      return;
+    }
     if (this.ionLayer.visible) {
       for (const particle of this.particles) {
         if (dotRandom.nextDouble() < dt * 1.5) {

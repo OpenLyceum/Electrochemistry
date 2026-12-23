@@ -77,6 +77,7 @@
     "celsiusPattern": "{{value}} °C",
     "swap": "Swap Half-Cells",
     "concentrationCell": "Concentration Cell",
+    "newElectrodes": "New Electrodes",
     "showEquation": "Equation",
     "chartTitle": "Cell potential against reaction quotient",
     "xAxis": "log<sub>10</sub> Q",
@@ -84,7 +85,7 @@
     "standardLabel": "Q = 1: E = E°",
     "equilibriumLabel": "Q = K: E = 0",
     "offChartPattern": "Q = K at log Q = {{value}}, off the chart",
-    "asWrittenPattern": "As written (left anode, right cathode): {{reaction}}",
+    "asWrittenPattern": "As written (left anode, right cathode):<br>{{reaction}}",
     "concentrationCellReactionPattern": "{{ion}}(aq, right) → {{ion}}(aq, left)",
     "quotientPattern": "Q = {{expression}} = {{value}}",
     "electronsPattern": "n = {{value}} electrons",
@@ -106,6 +107,8 @@
     "newRun": "New Run",
     "showCalculation": "Show calculation",
     "electrolytePattern": "Electrolyte: {{formula}}(aq), {{value}} M",
+    "copperPlatingReaction": "Cu(s, anode) → Cu(s, cathode)",
+    "silverPlatingReaction": "Ag(s, anode) → Ag(s, spoon)",
     "minimumVoltagePattern": "Minimum voltage: {{value}} V",
     "belowMinimum": "Below the minimum voltage: no current.",
     "tubeFull": "A gas tube is full. Start a new run.",
@@ -117,8 +120,8 @@
     "chargePattern": "Q = ∫I dt = {{value}} C",
     "electronMolesPattern": "n(e<sup>−</sup>) = Q / F = {{value}} mol",
     "productMolesPattern": "n({{formula}}) = n(e<sup>−</sup>) / {{electrons}} = {{value}} mol",
-    "productMassPattern": "m({{formula}}) = {{moles}} mol × {{molarMass}} g/mol = {{value}} g",
-    "productVolumePattern": "V({{formula}}) = {{moles}} mol × {{molarVolume}} L/mol = {{liters}} L = {{value}} mL",
+    "productMassPattern": "m({{formula}}) = {{moles}} mol × {{molarMass}} g/mol<br>= {{value}} g",
+    "productVolumePattern": "V({{formula}}) = {{moles}} mol × {{molarVolume}} L/mol<br>= {{liters}} L = {{value}} mL",
     "plated": "plated",
     "dissolved": "dissolved",
     "productHeadingPattern": "{{electrode}}: {{formula}} {{action}}",
@@ -126,6 +129,18 @@
     "supplyCaption": "DC power supply"
   },
   "a11y": {
+    "common": {
+      "currentPattern": "A current of {{value}} amperes flows.",
+      "noCurrent": "No current flows.",
+      "lessThanPattern": "less than {{value}}",
+      "responses": {
+        "bulbConnectedPattern": "Bulb connected. Electrons flow from the {{anode}} anode to the {{cathode}} cathode, and the bulb lights.",
+        "bulbConnectedNoCurrent": "Bulb connected, but no current flows.",
+        "bulbDisconnected": "Bulb disconnected. No current flows.",
+        "currentDied": "The current has died away: the cathode's ion is used up.",
+        "anodeGone": "The anode has dissolved away."
+      }
+    },
     "galvanicCell": {
       "screenSummary": {
         "playArea": "The play area shows a galvanic cell: two beakers, each with a metal electrode in a solution of its ion, joined by a salt bridge. A voltmeter is connected across the electrodes, and a wire with a light bulb and a switch joins them.",
@@ -135,16 +150,10 @@
       "currentDetailsPattern": "Left: {{left}}. Right: {{right}}. The voltmeter reads {{voltage}} volts. {{state}}",
       "anodeIsPattern": "The {{anode}} electrode is the anode and the {{cathode}} electrode is the cathode.",
       "noReaction": "Both electrodes are at the same potential.",
-      "currentPattern": "A current of {{value}} amperes flows.",
       "halfCellPattern": "{{name}}, {{concentration}} molar",
       "responses": {
-        "bulbConnectedPattern": "Bulb connected. Electrons flow from the {{anode}} anode to the {{cathode}} cathode, and the bulb lights.",
-        "bulbConnectedNoCurrent": "Bulb connected, but no current flows.",
-        "bulbDisconnected": "Bulb disconnected. No current flows.",
         "saltBridgeRemoved": "Salt bridge removed. The circuit is open and the voltmeter reads zero.",
         "saltBridgeInsertedPattern": "Salt bridge in place. The voltmeter reads {{value}} volts.",
-        "currentDied": "The current has died away: the cathode's ion is used up.",
-        "anodeGone": "The anode has dissolved away.",
         "newCell": "Fresh solutions and electrodes."
       },
       "helpText": {
@@ -158,14 +167,15 @@
     "nernst": {
       "screenSummary": {
         "playArea": "The play area shows a small galvanic cell, a chart of cell potential against the logarithm of the reaction quotient, and the Nernst equation worked out for the present concentrations.",
-        "controlArea": "The control area has menus for the two half-cells, sliders for each ion's concentration and the temperature, buttons to swap the half-cells and build a concentration cell, a checkbox to connect the light bulb, time controls, and Reset All.",
+        "controlArea": "The control area has menus for the two half-cells, sliders for each ion's concentration and the temperature, buttons to swap the half-cells and build a concentration cell, a checkbox to connect the light bulb, a New Electrodes button, time controls, and Reset All.",
         "interactionHint": "Change a concentration and watch the potential move along the Nernst line."
       },
-      "currentDetailsPattern": "Q is {{q}} and log Q is {{logQ}}. E standard is {{standard}} volts and E is {{value}} volts. {{verdict}}",
+      "currentDetailsPattern": "Q is {{q}} and log Q is {{logQ}}. E standard is {{standard}} volts and E is {{value}} volts. {{verdict}} {{current}}",
       "responses": {
         "swapped": "Half-cells swapped. The reaction as written is reversed.",
         "concentrationCell": "Copper concentration cell: 0.010 molar on the left, 1.0 molar on the right.",
-        "equilibrium": "The cell has reached equilibrium: E is zero and Q equals K."
+        "equilibrium": "The cell has reached equilibrium: E is zero and Q equals K.",
+        "newElectrodes": "Fresh electrodes. The concentrations are unchanged."
       },
       "helpText": {
         "leftConcentration": "Adjust the left ion concentration on a logarithmic scale to change the reaction quotient Q and cell potential.",
@@ -173,7 +183,8 @@
         "temperature": "Adjust the temperature to change the slope of the Nernst line.",
         "swap": "Swap the left and right half-cells, reversing the reaction as written and the sign of the cell potential.",
         "concentrationCell": "Set up a copper concentration cell with 0.010 M on the left and 1.0 M on the right.",
-        "connectBulb": "Connect the light bulb to let the cell discharge toward equilibrium where E equals zero."
+        "connectBulb": "Connect the light bulb to let the cell discharge toward equilibrium where E equals zero.",
+        "newElectrodes": "Replace both electrodes with full-mass ones, keeping the half-cells, concentrations and temperature."
       }
     },
     "electrolysis": {
@@ -189,6 +200,8 @@
         "powerOnPattern": "Power on. Current {{value}} amperes.",
         "powerOnBelowMinimum": "Power on, but the voltage is below the minimum: no current.",
         "powerOff": "Power off.",
+        "aboveMinimum": "The voltage is above the minimum: current flows.",
+        "noLongerAboveMinimum": "The voltage is no longer above the minimum: the current has stopped.",
         "newRun": "New run: fresh electrolyte and electrodes.",
         "tubeFull": "A gas tube is full. The run has stopped.",
         "anodeDissolved": "The anode has dissolved. The run has stopped."

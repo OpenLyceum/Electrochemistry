@@ -12,7 +12,7 @@ import { GALVANIC_CELL_SCREEN_VIEW_SETTINGS } from "../../ElectrochemistryConsta
  * announced for screen readers.
  */
 
-import { DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { Node, RichText, VBox } from "scenerystack/scenery";
@@ -24,6 +24,7 @@ import type { Side } from "../../common/model/ElectrochemicalCell.js";
 import { isGasElectrode } from "../../common/model/HalfCells.js";
 import { standardCellPotential } from "../../common/model/Nernst.js";
 import { checkbox, comboBox, heading, labeled, pushButton } from "../../common/view/ControlFactory.js";
+import { announceCellRun, cellStatusStringProperty } from "../../common/view/cellStatus.js";
 import { createTimeControl } from "../../common/view/createTimeControl.js";
 import {
   cellNotation,
@@ -33,7 +34,6 @@ import {
   formatHours,
   formatMass,
   formatPotential,
-  halfCellNameProperty,
   overallReaction,
   oxidationReaction,
   reductionReaction,
@@ -43,12 +43,12 @@ import { GalvanicCellNode } from "../../common/view/GalvanicCellNode.js";
 import { halfCellChoices } from "../../common/view/halfCellChoices.js";
 import ElectrochemistryColors from "../../ElectrochemistryColors.js";
 import {
-  CURRENT_THRESHOLD,
   ELECTRODE_MASS,
   FONT_SIZE,
   PANEL_SPACING,
   SCREEN_VIEW_MARGIN,
   SIDE_COLUMN_WIDTH,
+  STEP_BUTTON_DT,
 } from "../../ElectrochemistryConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { GalvanicCellModel } from "../model/GalvanicCellModel.js";
@@ -71,6 +71,7 @@ const SIDE_CONTENT_WIDTH = SIDE_COLUMN_WIDTH - 24;
 const MIDDLE_CONTENT_WIDTH = MIDDLE_WIDTH - 24;
 
 export class GalvanicCellScreenView extends ScreenView {
+  private readonly model: GalvanicCellModel;
   private readonly cellNode: GalvanicCellNode;
 
   public constructor(model: GalvanicCellModel, providedOptions: GalvanicCellScreenViewOptions) {
@@ -79,6 +80,7 @@ export class GalvanicCellScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
+    this.model = model;
 
     const cell = model.cell;
     const common = StringManager.getInstance().getCommonStrings();
@@ -183,54 +185,8 @@ export class GalvanicCellScreenView extends ScreenView {
     const sides = [sideTexts("left"), sideTexts("right")];
     const statusText = readout(ElectrochemistryColors.poorColorProperty);
     statusText.maxWidth = MIDDLE_CONTENT_WIDTH;
-    const statusProperty = new DerivedProperty(
-      [
-        cell.saltBridgeProperty,
-        cell.anodeGoneProperty,
-        cell.circuitClosedProperty,
-        cell.currentProperty,
-        cell.elapsedTimeProperty,
-        cell.potentialProperty,
-      ],
-      (saltBridge, anodeGone, closed, current, elapsed, potential) =>
-        !saltBridge
-          ? "openCircuit"
-          : anodeGone
-            ? "anodeGone"
-            : closed && elapsed > 0 && Math.abs(current) < CURRENT_THRESHOLD
-              ? Math.abs(potential) < 1e-3
-                ? "equilibrium"
-                : "currentDied"
-              : "none",
-    );
-    Multilink.multilinkAny(
-      [
-        statusProperty,
-        common.openCircuitStringProperty,
-        common.anodeGoneStringProperty,
-        common.currentDiedStringProperty,
-        common.equilibriumStringProperty,
-      ],
-      () => {
-        const status = statusProperty.value;
-        statusText.string =
-          status === "openCircuit"
-            ? common.openCircuitStringProperty.value
-            : status === "anodeGone"
-              ? common.anodeGoneStringProperty.value
-              : status === "currentDied"
-                ? common.currentDiedStringProperty.value
-                : status === "equilibrium"
-                  ? common.equilibriumStringProperty.value
-                  : "";
-      },
-    );
-    statusProperty.lazyLink((status) => {
-      if (status === "anodeGone") {
-        this.addAccessibleResponse(a11y.responses.anodeGoneStringProperty.value);
-      } else if (status === "currentDied") {
-        this.addAccessibleResponse(a11y.responses.currentDiedStringProperty.value);
-      }
+    cellStatusStringProperty(cell).link((status) => {
+      statusText.string = status;
     });
 
     const updateMeasurements = (): void => {
@@ -303,9 +259,10 @@ export class GalvanicCellScreenView extends ScreenView {
     measurementsPanel.left = MIDDLE_LEFT;
     measurementsPanel.top = SCREEN_VIEW_MARGIN;
 
-    const timeControl = createTimeControl(model.timer.isPlayingProperty, model.timeSpeedProperty, () =>
-      model.advance(1 / 60),
-    );
+    const timeControl = createTimeControl(model.timer.isPlayingProperty, model.timeSpeedProperty, () => {
+      model.advance(STEP_BUTTON_DT);
+      this.cellNode.step(STEP_BUTTON_DT);
+    });
     timeControl.centerX = MIDDLE_LEFT + MIDDLE_WIDTH / 2;
     timeControl.top = measurementsPanel.bottom + GALVANIC_CELL_SCREEN_VIEW_SETTINGS.CONSTRUCTOR_TOP_OFFSET;
 
@@ -395,24 +352,7 @@ export class GalvanicCellScreenView extends ScreenView {
     });
 
     // ── Responses ───────────────────────────────────────────────────────────────
-    cell.circuitClosedProperty.lazyLink((closed) => {
-      if (!closed) {
-        this.addAccessibleResponse(a11y.responses.bulbDisconnectedStringProperty.value);
-        return;
-      }
-      const anodeSide = cell.anodeSideProperty.value;
-      if (anodeSide === null || Math.abs(cell.currentProperty.value) < CURRENT_THRESHOLD) {
-        this.addAccessibleResponse(a11y.responses.bulbConnectedNoCurrentStringProperty.value);
-        return;
-      }
-      const cathodeSide = anodeSide === "left" ? "right" : "left";
-      this.addAccessibleResponse(
-        StringUtils.fillIn(a11y.responses.bulbConnectedPatternStringProperty.value, {
-          anode: halfCellNameProperty(cell.stateOf(anodeSide).halfCellProperty.value.id).value,
-          cathode: halfCellNameProperty(cell.stateOf(cathodeSide).halfCellProperty.value.id).value,
-        }),
-      );
-    });
+    announceCellRun(cell, this);
     cell.saltBridgeProperty.lazyLink((inPlace) => {
       this.addAccessibleResponse(
         inPlace
@@ -463,7 +403,8 @@ export class GalvanicCellScreenView extends ScreenView {
     // No view-only state beyond what the model resets.
   }
 
+  /** Animates only while playing. A zero step still brings the drawing up to date with paused edits. */
   public override step(dt: number): void {
-    this.cellNode.step(dt);
+    this.cellNode.step(this.model.timer.isPlayingProperty.value ? dt : 0);
   }
 }

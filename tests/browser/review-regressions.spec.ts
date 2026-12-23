@@ -168,3 +168,43 @@ for (const { id, message } of [
     ).toEqual(["Power off.", message]);
   });
 }
+
+for (const [locale, copper, silver] of [
+  ["en", "Cu(s, anode) → Cu(s, cathode)", "Ag(s, anode) → Ag(s, spoon)"],
+  ["es", "Cu(s, ánodo) → Cu(s, cátodo)", "Ag(s, ánodo) → Ag(s, cuchara)"],
+  ["fr", "Cu(s, anode) → Cu(s, cathode)", "Ag(s, anode) → Ag(s, cuillère)"],
+] as const) {
+  test(`plating reactions name the electrodes in ${locale}`, async ({ page }) => {
+    await ready(page, 3, locale);
+    expect((await strings(page)).some((line) => line.endsWith(copper))).toBe(true);
+    await page.evaluate(async (modulePath) => {
+      const { ELECTROLYSIS_SYSTEMS } = (await import(
+        modulePath
+      )) as typeof import("../../src/common/model/ElectrolysisSystems.js");
+      (
+        window as unknown as SimulationWindow<ElectrolysisModel>
+      ).phet.joist.sim.selectedScreenProperty.value.model.systemProperty.value = ELECTROLYSIS_SYSTEMS.silverPlating;
+    }, "/src/common/model/ElectrolysisSystems.ts");
+    expect((await strings(page)).some((line) => line.endsWith(silver))).toBe(true);
+  });
+}
+
+test("New Electrodes restarts a Nernst cell whose anode has dissolved", async ({ page }) => {
+  await ready(page, 2);
+  const state = () =>
+    page.evaluate(() => {
+      const { cell } = (window as unknown as SimulationWindow<NernstModel>).phet.joist.sim.selectedScreenProperty.value
+        .model;
+      return { status: cell.statusProperty.value, copper: cell.right.concentrationProperty.value };
+    });
+  await page.getByRole("slider").nth(1).focus();
+  await page.keyboard.press("End");
+  await page.getByRole("checkbox", { name: "Connect light bulb", exact: true }).press("Space");
+  await expect.poll(async () => (await state()).status).toBe("anodeGone");
+  expect(await strings(page)).toContain("The anode has dissolved away.");
+  await expect(page.getByText("No current flows. The anode has dissolved away.")).toHaveCount(1);
+  await page.getByRole("button", { name: "Pause", exact: true }).press("Enter");
+  const { copper } = await state();
+  await page.getByRole("button", { name: "New Electrodes", exact: true }).press("Enter");
+  expect(await state()).toEqual({ status: "none", copper });
+});

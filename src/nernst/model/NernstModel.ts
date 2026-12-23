@@ -123,6 +123,8 @@ export class NernstModel implements TModel {
 
   /** Copper concentration cell, freshly built: 0.010 M on the anode side, 1.0 M on the cathode side. */
   public concentrationCell(): void {
+    // Restarted first, so no intermediate state counts as the end of the old run.
+    this.cell.restartRun();
     this.cell.left.halfCellProperty.value = HALF_CELLS.cu;
     this.cell.right.halfCellProperty.value = HALF_CELLS.cu;
     // A beaker that was already copper keeps its half-cell, so refresh its electrode here too.
@@ -130,7 +132,6 @@ export class NernstModel implements TModel {
     this.cell.right.refresh();
     this.cell.left.concentrationProperty.value = NERNST_MODEL_SETTINGS.CONCENTRATION_CELL_ANODE_CONCENTRATION;
     this.cell.right.concentrationProperty.value = 1;
-    this.cell.restartRun();
   }
 
   /**
@@ -138,6 +139,7 @@ export class NernstModel implements TModel {
    * written.
    */
   public swap(): void {
+    this.cell.restartRun();
     const left = this.cell.left;
     const right = this.cell.right;
     const leftHalfCell = left.halfCellProperty.value;
@@ -152,7 +154,6 @@ export class NernstModel implements TModel {
     right.concentrationProperty.value = leftConcentration;
     left.massProperty.value = rightMass;
     right.massProperty.value = leftMass;
-    this.cell.restartRun();
   }
 
   public reset(): void {

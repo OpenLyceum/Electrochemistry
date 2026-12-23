@@ -33,6 +33,9 @@ export const FONT_SIZE = {
   readout: 16,
 } as const;
 
+/** Real time (s) the step button advances the model and its animation: one frame. */
+export const STEP_BUTTON_DT = 1 / 60;
+
 // ── Physical constants ────────────────────────────────────────────────────────
 
 /** Faraday constant (C/mol), CODATA 2018 exact value. */
@@ -91,6 +94,9 @@ export const MAX_SUBSTEPS = 400;
 
 /** A current below this (A) counts as no current: the cell is dead or at equilibrium. */
 export const CURRENT_THRESHOLD = 1e-6;
+
+/** A cell potential within this of zero (V) counts as equilibrium, so no current flows. */
+export const EQUILIBRIUM_POTENTIAL = 1e-4;
 
 /** Simulated seconds per real second for the slow, normal and fast speeds (galvanic cells). */
 export const CELL_TIME_SCALE = { slow: 600, normal: 3600, fast: 36000 } as const;
@@ -601,8 +607,10 @@ export const ELECTROLYSIS_CELL_NODE_SETTINGS = {
 export const ELECTROLYSIS_SCREEN_VIEW_SETTINGS = {
   LINE_MAX_WIDTH_OFFSET: 24, // px
 
-  MINIMUM_LINE_DECIMALS: 2, // digits
-  CALCULATION_LINES_DECIMALS: 2, // digits
+  MINIMUM_LINE_DECIMALS: 3, // digits
+  CALCULATION_CHARGE_DECIMALS: 1, // digits
+  CALCULATION_MOLES_DECIMALS: 6, // digits
+  CALCULATION_LINES_DECIMALS: 3, // digits
   LITERS_FIXED_DECIMALS: 4, // digits
 
   /** Apparatus scale (dimensionless). */
@@ -743,6 +751,8 @@ export const NERNST_SCREEN_VIEW_SETTINGS = {
   HALF_CELLS_PANEL_SPACING: 8,
   /** Circuit panel spacing (px). */
   CIRCUIT_PANEL_SPACING: 8,
+  /** Height kept free for the two-line run status, so the time controls stay put (px). */
+  STATUS_HEIGHT: 32,
 } as const;
 
 /** Settings for preferences/ElectrochemistryPreferencesNode.ts. */

@@ -30,6 +30,11 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
   the R_MT term a Daniell cell would keep 0.9 A flowing with no Cu²⁺ left. With it, the current
   dies away and E stays high (K ≈ 10³⁷ is out of reach), which is the correct open-circuit
   behaviour. A concentration cell runs all the way to E = 0.
+- **One equilibrium test.** `isEquilibriumPotential` (|E| ≤ 0.1 mV) decides the Nernst verdict, the
+  announcement and the current, which is exactly zero there. `statusProperty` says why a cell has
+  stopped (anode gone, cathode's ion used up, equilibrium) on both galvanic screens.
+- **Views animate only while playing.** `step` passes `dt` = 0 to the drawing when paused, so ion
+  counts and visibility still follow edits; the step button advances the drawing one frame.
 - **Current follows conditions immediately.** `currentProperty` is read-only and derived from
   the potential, concentrations, circuit, salt bridge and anode availability. Paused edits
   change current without passing charge or advancing the clock.
@@ -54,6 +59,7 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
 | `src/electrolysis/model/ElectrolysisModel.ts` | Supply, current above E_min, charge, masses, gas volumes, tube full |
 | `src/common/view/GalvanicCellNode.ts` | Whole galvanic cell drawing (shared; scaled on the Nernst screen) |
 | `src/common/view/HalfCellBeakerNode.ts` | Beaker, tinted solution, electrode by mass, hydrogen electrode, ion particles |
+| `src/common/view/cellStatus.ts` | Visible run status, and the bulb, anode and dead-current announcements, for both galvanic screens |
 | `src/common/view/ElectronFlowNode.ts` | Electrons moving along a wire polyline |
 | `src/common/view/MeterNode.ts` | Digital meter (voltmeter, power supply) with black/red terminals |
 | `src/common/view/formatValues.ts` | Numbers (`fromLog` for K), half-reactions, overall reaction, cell notation, Q expression |
@@ -70,10 +76,12 @@ decisions: [`doc/implementation-notes.md`](doc/implementation-notes.md).
 - Nernst: concentrations and temperature are sliders whose value text is the concentration in M.
   Concentration thumbs stay within 10⁻⁴…2 M, but numeric and accessible readouts show the true
   beaker concentration even outside that range. A deliberate slider edit selects an in-range value.
-  Swapping, the concentration cell and reaching equilibrium are announced. The live summary
-  gives Q, log Q, E°, E and the verdict.
+  The bulb, a dissolved anode and a dead current are announced as on Galvanic Cell; so are swapping,
+  the concentration cell, new electrodes and reaching equilibrium. The live summary gives Q, log Q,
+  E°, E, the verdict, and the current or why there is none.
 - Electrolysis: the power checkbox announces the current (or that the voltage is below the
-  minimum); after completion it announces the full tube or dissolved anode instead. The live summary gives the supply,
+  minimum); after completion it announces the full tube or dissolved anode instead. With the power on, crossing
+  the minimum voltage is announced; other voltage steps are not. The live summary gives the supply,
   current, charge, time and the products.
 
 ## Compliance carve-outs
@@ -87,10 +95,11 @@ None.
 | `tests/common/Nernst.test.ts` | Daniell 1.104 V, n = lcm, 0.0592/n slope, mixed-n and hydrogen-electrode Q, concentration cell, ΔG° = −213 kJ, log K = 37.3 |
 | `tests/common/ElectrochemicalCell.test.ts` | Voltmeter sign and salt bridge, no current until the bulb is in, electron bookkeeping, Daniell run-down, concentration cell to E = 0, a Pb anode dissolves exactly its own metal, half-cell change refreshes, live current after paused condition/polarity edits and reset |
 | `tests/common/Electrolysis.test.ts` | 2.00 A × 30 min → 1.19 g Cu, H₂ : O₂ = 2 : 1 and 63.4 mL per 500 C, E_min threshold, tube full stops the run, every system runs to its end and stops, one step = one frame, CuCl₂ depletion |
-| `tests/nernst/NernstModel.test.ts` | Swap moves whole beakers (solution and electrode); the concentration cell starts with fresh electrodes |
+| `tests/nernst/NernstModel.test.ts` | Swap moves whole beakers (solution and electrode); the concentration cell starts with fresh electrodes; anode exhaustion and recovery, one equilibrium test, reset after a run |
 | `tests/electrolysis/ElectrolysisCellNode.test.ts` | Switching systems back and forth disposes nothing twice (assertions on) |
+| `tests/screenViews.test.ts` | Animation stops while paused and steps, bulb/anode/equilibrium/minimum-voltage announcements, small-current readout |
 | `tests/TimeModel.test.ts` | Template `TimeModel` |
-| `tests/browser/review-regressions.spec.ts` | Native paused edits, true out-of-range concentration readouts and subsequent keyboard edits, hydrogen reaction/n/Q/ΔG consistency in all locales, power-toggle completion announcements |
+| `tests/browser/review-regressions.spec.ts` | Native paused edits, true out-of-range concentration readouts and subsequent keyboard edits, hydrogen reaction/n/Q/ΔG consistency in all locales, power-toggle completion announcements, translated plating reactions, New Electrodes |
 | `tests/memory-leak.test.ts`, `tests/helpers/`, `tests/fuzz/` | Template-owned harness; the leak suite covers `ElectronFlowNode`, wires and ion particles |
 
 ## PWA

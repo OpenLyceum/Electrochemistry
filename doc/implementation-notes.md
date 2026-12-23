@@ -9,7 +9,7 @@ Their views share `GalvanicCellNode`. Each `HalfCellState` owns the selected cou
 concentration and electrode mass. Changing a couple refreshes that beaker and restarts
 the cell's elapsed time and charge. Swap saves both concentrations and masses before
 changing the couples, then restores them on opposite sides. The concentration-cell preset
-deliberately refreshes both electrodes.
+deliberately refreshes both electrodes. New Electrodes restores the masses and keeps both solutions.
 
 `ElectrolysisModel` has its own clock and supply. It derives products and completion from
 charge and the selected entry in `ElectrolysisSystems.ts`. All three screens can show
@@ -34,7 +34,8 @@ conventional current alongside electron flow via `?conventionalCurrent=true` (of
 
 `ElectrochemicalCell.step` limits the ion change to 2% per substep, using at least 10⁻⁶ mol
 as the reference amount on the producing side. Cap the step at anode exhaustion and set
-its remaining mass exactly to zero. Below 1 µA, elapsed time advances without charge.
+its remaining mass exactly to zero. Within 0.1 mV of E = 0 the current is zero, and `statusProperty`
+reports equilibrium. Below 1 µA, elapsed time advances without charge.
 Both integrators cap work at 400 substeps and discard any leftover duration at that cap.
 
 `ElectrolysisModel.advance` limits CuCl₂ depletion similarly. It lands on `chargeToFinish`
@@ -61,3 +62,5 @@ below-threshold message when power is switched back on.
 - `tests/common/Electrolysis.test.ts` checks deposit mass, gas volumes, cutoffs and CuCl₂
   depletion. `tests/electrolysis/ElectrolysisCellNode.test.ts` switches between gas and
   plating systems to catch double disposal.
+- `tests/screenViews.test.ts` builds the three screen views to check paused animation,
+  announcements and the small-current readout.

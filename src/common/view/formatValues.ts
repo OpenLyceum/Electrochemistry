@@ -1,4 +1,4 @@
-import { FORMAT_VALUES_SETTINGS } from "../../ElectrochemistryConstants.js";
+import { CURRENT_THRESHOLD, FORMAT_VALUES_SETTINGS } from "../../ElectrochemistryConstants.js";
 /**
  * formatValues.ts
  *
@@ -80,8 +80,28 @@ export function formatPotential(potential: number): string {
   return fixed(potential, FORMAT_VALUES_SETTINGS.FORMAT_POTENTIAL_DECIMALS);
 }
 
+/** Smallest current (A) the readouts resolve. */
+const CURRENT_RESOLUTION = 10 ** -FORMAT_VALUES_SETTINGS.FORMAT_CURRENT_DECIMALS;
+
+/** A current that flows but is too small for the readout, which must not read as zero. */
+function isUnresolvedCurrent(current: number): boolean {
+  return Math.abs(current) >= CURRENT_THRESHOLD && Math.abs(current) < CURRENT_RESOLUTION;
+}
+
+/** Size of a current in A: "0.123", or "< 0.001" while a smaller one flows. */
 export function formatCurrent(current: number): string {
-  return fixed(Math.abs(current), FORMAT_VALUES_SETTINGS.FORMAT_CURRENT_DECIMALS);
+  return isUnresolvedCurrent(current)
+    ? `< ${fixed(CURRENT_RESOLUTION, FORMAT_VALUES_SETTINGS.FORMAT_CURRENT_DECIMALS)}`
+    : fixed(Math.abs(current), FORMAT_VALUES_SETTINGS.FORMAT_CURRENT_DECIMALS);
+}
+
+/** The same for descriptions, in words: screen readers often skip a "<" sign. */
+export function describeCurrent(current: number): string {
+  return isUnresolvedCurrent(current)
+    ? StringUtils.fillIn(StringManager.getInstance().getCommonA11yStrings().lessThanPatternStringProperty.value, {
+        value: fixed(CURRENT_RESOLUTION, FORMAT_VALUES_SETTINGS.FORMAT_CURRENT_DECIMALS),
+      })
+    : formatCurrent(current);
 }
 
 export function formatMass(mass: number): string {
